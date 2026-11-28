@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "corpusSha256": "648957aaca24addac429381293b2dcd78ff23d97bc65051f5ed285a94992627e",
+  "selectionSha256": "9bdf9fff78e2882c339c8a509ca109cd6ceee87b75d45a777783141d5a29ef1f",
+  "engines": {
+    "localGrammar": [
+      {
+        "id": "d219dc71f63011cf34031e8f5d689470ffd17eb45bb595a7915df12a49dca8cf",
+        "falseAlarm": true,
+        "note": "Nach der E-Mail-Anrede fehlt das Komma. Das folgende „kannst“ bleibt bei dieser Korrektur klein."
+      },
+      {
+        "id": "acf9e9c75cde035a1123ecba784f0d9ebc24db2e0874da0250f5829c5ba66766",
+        "falseAlarm": true,
+        "note": "„nächstmöglichen“ ist ein flektiertes Adjektiv vor dem Substantiv „Zeitpunkt“ und bleibt klein."
+      }
+    ],
+    "languageTool": [
+      {
+        "id": "effab8a9f3c2729daa30a63ce506d8802ec5df0e18353eb13b6acc856d2280d2",
+        "falseAlarm": false,
+        "note": "Der Hinweis markiert die fehlerhafte Wortgruppe. Nach „bei“ ist hier das großgeschriebene Nomen „Rückfragen“ gemeint. Die Regel bietet keinen Ersatz an."
+      },
+      {
+        "id": "e2cff39fdaf3b14bc803e0122bf4699e888bb46f2cc5848d388c8060a8595695",
+        "falseAlarm": false,
+        "note": "Der Hinweis erkennt das fehlende Komma im richtigen Bereich. Der Ersatz setzt es vor „nur“ statt vor „wenn“."
+      }
+    ]
+  }
+}
