@@ -247,7 +247,37 @@
     return true;
   }
 
+  // Applies a whole variant. Plain fields receive one native edit, so one
+  // undo restores the original. Rich editors receive one edit per change,
+  // from the end backwards, so earlier offsets stay valid and formatting
+  // around each change is kept. Returns the number of applied changes.
+  function applyAll(editor, checkedText, edits) {
+    if (!edits.length) return 0;
+    const view = snapshot(editor);
+    if (view.text !== checkedText) return 0;
+    if (view.plain) {
+      const start = edits[0].start;
+      const end = edits.at(-1).end;
+      let replacement = "";
+      let cursor = start;
+      for (const edit of edits) {
+        replacement += checkedText.slice(cursor, edit.start) + edit.replacement;
+        cursor = edit.end;
+      }
+      return apply(editor, checkedText, { start, end, original: checkedText.slice(start, end) }, replacement) ? edits.length : 0;
+    }
+    let expected = checkedText;
+    let applied = 0;
+    for (const edit of edits.toReversed()) {
+      if (!canReplace(snapshot(editor), edit) || !apply(editor, expected, edit, edit.replacement)) break;
+      expected = expected.slice(0, edit.start) + edit.replacement + expected.slice(edit.end);
+      applied++;
+      if (snapshot(editor).text !== expected) break;
+    }
+    return applied;
+  }
+
   globalThis.LGPEditor = {
-    apply, canReplace, caretOffset, checkSections, groupFor, editorFor, focused, languageHint, rangeFor, snapshot
+    apply, applyAll, canReplace, caretOffset, checkSections, groupFor, editorFor, focused, languageHint, rangeFor, snapshot
   };
 })();

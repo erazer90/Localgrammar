@@ -30,7 +30,7 @@ Bei einem Update der Engine gehören die Binärdateien, Sprachpakete, Herkunftsa
 Die offenen Punkte in [DISTRIBUTION.md](DISTRIBUTION.md) müssen vor einer Veröffentlichung geklärt sein. Technische Prüfergebnisse allein sind keine Lizenzfreigabe.
 
 1. Aktualisiere `manifest.json` und den Changelog im selben Pull Request.
-2. Führe die Prüfungen aus und baue das ZIP mit `npm run build`. Das Archiv und seine Prüfsumme liegen unter `dist/`.
+2. Führe die Prüfungen aus und baue die Pakete mit `npm run build`. Unter `dist/` liegen das ZIP für Chrome und Edge, die XPI für Firefox und `SHA256SUMS`.
 3. Setze nach dem Merge einen Tag, der exakt zur Manifestversion passt.
 
 ```bash
@@ -40,4 +40,4 @@ git tag -a v4.0.1 -m "Local Grammar Pro 4.0.1"
 git push origin v4.0.1
 ```
 
-Der Release-Workflow prüft den getaggten Stand und legt das ZIP zusammen mit `SHA256SUMS` als Release-Entwurf an. Veröffentliche diesen erst nach Klärung der Weitergaberechte und Prüfung des Pakets manuell. Öffentliche Branches, Tags und CI-Artefakte bleiben auch bei einem Release-Entwurf öffentlich. Ein erneuter Lauf vergleicht ein bereits vorhandenes Archiv bytegenau mit dem neuen Build.
+Der Release-Workflow prüft den getaggten Stand und legt ZIP, Firefox-XPI und `SHA256SUMS` als Release-Entwurf an. Mit den Secrets `AMO_JWT_ISSUER` und `AMO_JWT_SECRET` signiert er die XPI zusätzlich über AMO (nicht gelistet). Veröffentliche diesen erst nach Klärung der Weitergaberechte und Prüfung des Pakets manuell. Öffentliche Branches, Tags und CI-Artefakte bleiben auch bei einem Release-Entwurf öffentlich. Ein erneuter Lauf vergleicht ein bereits vorhandenes Archiv bytegenau mit dem neuen Build.

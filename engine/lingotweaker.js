@@ -15,6 +15,7 @@ const previousRuleIds = new Map([
   ["DOUBLE_SPACE", ["DOPPELTES_LEERZEICHEN", "WHITESPACE_RULE"]]
 ]);
 let ready;
+let preferredLanguage = "de";
 
 function initWasm() {
   ready ??= init().catch(error => {
@@ -54,8 +55,10 @@ async function getEngine(language) {
     cached.engine.free();
     cache.delete(language);
   }
-  // The worker owns at most two compiled variants across all tabs.
-  if (cache.size === 2) {
+  // A fixed language keeps one engine. Each German engine holds about 440 MB
+  // of WASM memory, so only automatic detection keeps a second variant.
+  const limit = preferredLanguage === "auto" ? 2 : 1;
+  while (cache.size >= limit) {
     const oldest = cache.keys().next().value;
     cache.get(oldest).engine.free();
     cache.delete(oldest);
@@ -91,7 +94,15 @@ function selectLanguage(text, preference, hint) {
   return detected ? null : fallbackLanguage(text, preference, hint);
 }
 
+export async function warmEngine(preference, hint) {
+  preferredLanguage = preference;
+  await initWasm();
+  const language = preference === "auto" ? (/^en/iu.test(hint) ? (/^en-GB\b/iu.test(hint) ? "en-GB" : "en") : "de") : preference;
+  await getEngine(language);
+}
+
 export async function checkWithWasm(value, preference, hint, dictionary, ignoredRules, styleHints = true) {
+  preferredLanguage = preference;
   const source = limitText(value);
   const { text, restore } = normalizeText(source);
   const result = { engine: "wasm", language: null, truncated: source.length < value.length, issues: [] };

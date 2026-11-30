@@ -236,3 +236,52 @@ test("priority German corrections keep the first suggestion and avoid marking cl
   assert.equal(result.cleanFindings, 0, JSON.stringify(fixtures
     .flatMap((row, index) => row.edits.length || !predictions[index].length ? [] : [{ id: row.id, issues: predictions[index] }])));
 });
+
+test("clause agreement finds inverted and extended subjects", async () => {
+  const cases = [
+    ["Nach dem Speichern erscheint zwei identische Einträge im Verlauf.", "erscheint", "erscheinen"],
+    ["Die Reisekostenabrechnung liegen noch bei der Personalstelle.", "liegen", "liegt"],
+    ["Die beiden Zugänge für den Lesesaal ist ab Dienstag nutzbar.", "ist", "sind"],
+    ["Für die Fortbildung im Mai hat sich bisher zwölf Mitarbeitende angemeldet.", "hat", "haben"],
+    ["Beim Abholen der Bescheinigung muss die Eltern einen Ausweis vorlegen.", "muss", "müssen"],
+    ["Die Kosten für die Reparatur übernimmt die Mieterinnen nicht.", "übernimmt", "übernehmen"],
+    ["Die Unterlagen liegen an der vorgesehenen Abholort bereit.", "der", "dem"],
+    ["Unsere Vertretung kann auf die ursprünglichen Nachricht antworten.", "ursprünglichen", "ursprüngliche"],
+    ["Bitte schicken Sie das an der Empfang.", "der", "den"],
+    ["Ergänzende angaben: Die Montage ist möglich.", "angaben", "Angaben"]
+  ];
+  for (const [text, original, expected] of cases) {
+    const { issues } = await checkWithWasm(text, "de", "", [], [], false);
+    const issue = issues.find(item => item.original === original);
+    assert.equal(issue?.suggestions[0], expected, text);
+  }
+});
+
+test("mandatory commas cover salutations, nominal relative clauses and indirect questions", async () => {
+  const cases = [
+    ["Hallo Paula\n\nkannst du mir helfen?", "Hallo Paula"],
+    ["Das Formular das der Einkauf gestern geschickt hat muss bis Freitag ausgefüllt sein.", "Das Formular"],
+    ["Das Formular das der Einkauf gestern geschickt hat muss bis Freitag ausgefüllt sein.", "Das Formular das der Einkauf gestern geschickt hat"],
+    ["Weil der Server neu gestartet wurde sind die Freigaben nicht erreichbar.", "Weil der Server neu gestartet wurde"],
+    ["Bitte prüfen Sie ob das Zertifikat noch gültig ist.", "Bitte prüfen Sie"],
+    ["Falls der Termin ausfällt schicken Sie mir bitte eine Nachricht.", "Falls der Termin ausfällt"]
+  ];
+  for (const [text, before] of cases) {
+    const { issues } = await checkWithWasm(text, "de", "", [], [], false);
+    assert.ok(issues.some(item => item.start === before.length && item.suggestions[0] === ","), `${text} @ ${before}`);
+  }
+  const salutation = await checkWithWasm("Hallo Paula\n\nkannst du mir helfen?", "de", "", [], [], false);
+  assert.equal(salutation.issues.some(item => item.id === "UPPERCASE_SENTENCE_START"), false);
+  const wenn = await checkWithWasm("Die Synchronisierung bricht ab wenn die Datei größer ist.", "de", "", [], [], false);
+  assert.equal(wenn.issues.some(item => item.id === "WENN_WEN"), false);
+});
+
+test("correct office and social-sector sentences stay unmarked", async () => {
+  const lines = (await readFile(new URL("../fixtures/de-clean-office.txt", import.meta.url), "utf8")).split("\n").filter(Boolean);
+  const flagged = [];
+  for (const line of lines) {
+    const { issues } = await checkWithWasm(line, "de", "", [], [], false);
+    if (issues.length) flagged.push(`${line} → ${issues.map(item => item.id).join(", ")}`);
+  }
+  assert.deepEqual(flagged, []);
+});

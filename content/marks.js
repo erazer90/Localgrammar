@@ -46,6 +46,24 @@
     .suggestions button { background: var(--fill); font-weight: 600; }
     .card button:disabled { color: var(--muted); cursor: default; }
     .actions button { font-size: 12px; }
+    .fix-all { all: unset; position: fixed; pointer-events: auto; cursor: pointer; box-sizing: border-box;
+      font: 600 12px/1 system-ui, sans-serif; padding: 6px 10px; border-radius: 999px;
+      color: light-dark(#fff, #12203c); background: light-dark(#2759ad, #a9c7ff);
+      box-shadow: 0 2px 8px #131d4540; white-space: nowrap; }
+    .fix-all[hidden] { display: none; }
+    .fix-all:hover { background: light-dark(#1d4a95, #c2d7ff); }
+    .fix-all:focus-visible { outline: 2px solid light-dark(#194b9d, #b1ccff); outline-offset: 2px; }
+    .card.variants { width: min(440px, calc(100vw - 16px)); }
+    .variant { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin: 10px 0 0; }
+    .variant-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .variant-title { font-weight: 650; }
+    .variant-meta { font-size: 12px; color: var(--muted); margin: 2px 0 6px; }
+    .changes { margin: 0; padding: 0; list-style: none; font-size: 13px; max-height: 150px; overflow: auto; }
+    .changes li { padding: 2px 0; white-space: pre-wrap; }
+    .changes del { color: light-dark(#b3263a, #ff9aa8); text-decoration: line-through; }
+    .changes ins { color: light-dark(#17703f, #8be0ad); text-decoration: none; font-weight: 650;
+      background: light-dark(#e3f5ea, #1d3a2a); border-radius: 3px; padding: 0 2px; }
+    .card .variant-head button { color: light-dark(#fff, #12203c); background: light-dark(#2759ad, #a9c7ff); font-weight: 600; }
     .mirror { display: block; pointer-events: none; visibility: hidden; position: fixed;
       box-sizing: border-box; border: 0; overflow: hidden; margin: 0; transform-origin: top left; }
   `);
@@ -132,6 +150,7 @@
 
     clear() {
       this.close();
+      if (this.badge) this.badge.hidden = true;
       this.host.remove();
       this.layer.replaceChildren();
       this.mirror.replaceChildren();
@@ -171,8 +190,9 @@
       return this.mirror.firstChild;
     }
 
-    render(editor, view, issues) {
+    render(editor, view, issues, fixAll = null) {
       this.hits = [];
+      this.fixAll = fixAll;
       if (!issues.length) {
         this.clear();
         return;
@@ -215,10 +235,74 @@
         }
       }
       this.layer.replaceChildren(fragment);
+      this.placeFixAll(editor, clip, fixAll);
       if (this.card) {
+        // The variants card belongs to the whole field, not to one mark.
         if (currentBox) this.place(currentBox);
-        else this.close();
+        else if (this.current) this.close();
+        else this.place(this.anchor);
       }
+    }
+
+    // One persistent button: re-rendering between pointerdown and pointerup
+    // must not replace the element under the pointer.
+    placeFixAll(editor, clip, fixAll) {
+      if (!this.badge) {
+        this.badge = button("", () => this.fixAll?.open(this.badge.getBoundingClientRect()), "fix-all");
+        // Keep focus in the editor until the click opens the variants.
+        this.badge.addEventListener("mousedown", event => event.preventDefault());
+        this.root.append(this.badge);
+      }
+      const box = clientBox(editor);
+      // Inside the bottom right corner of multi-line fields, below single-line inputs.
+      const single = editor instanceof HTMLInputElement;
+      const top = single ? box.bottom + 4 : box.bottom - 30;
+      const right = Math.min(box.right, clip.right) - (single ? 0 : 6);
+      const visible = fixAll && fixAll.count >= 2 && top >= clip.top && top <= clip.bottom + (single ? 40 : 0);
+      this.badge.hidden = !visible;
+      if (!visible) return;
+      this.badge.textContent = `Alle ${fixAll.count} korrigieren`;
+      this.badge.setAttribute("aria-label", `Alle ${fixAll.count} Hinweise in diesem Feld korrigieren`);
+      Object.assign(this.badge.style, { top: `${top}px`, right: `${Math.max(0, document.documentElement.clientWidth - right)}px` });
+    }
+
+    showVariants(anchor, variants, handlers) {
+      this.close();
+      this.onClose = handlers.close;
+      const card = this.card = element("section", "card variants");
+      card.setAttribute("role", "dialog");
+      card.setAttribute("aria-label", "Korrigierte Fassungen");
+      card.tabIndex = -1;
+      const heading = element("div", "heading");
+      const close = button("×", handlers.close);
+      close.setAttribute("aria-label", "Schließen");
+      heading.append(element("span", "", "Alles korrigieren"), close);
+      card.append(heading, element("p", "message", "Wähle eine Fassung. Rückgängig stellt den bisherigen Text wieder her."));
+      for (const variant of variants) {
+        const box = element("div", "variant");
+        const head = element("div", "variant-head");
+        head.append(element("span", "variant-title", variant.label), button("Übernehmen", () => handlers.apply(variant)));
+        box.append(head, element("p", "variant-meta", `${variant.description} · ${variant.changes.length} ${variant.changes.length === 1 ? "Änderung" : "Änderungen"}`));
+        const list = element("ul", "changes");
+        for (const change of variant.changes) {
+          const item = element("li");
+          item.append(document.createTextNode(change.before));
+          if (change.removed) item.append(element("del", "", change.removed));
+          if (change.added) item.append(element("ins", "", change.added === " " ? "␣" : change.added));
+          item.append(document.createTextNode(change.after));
+          list.append(item);
+        }
+        box.append(list);
+        card.append(box);
+      }
+      const feedback = element("div", "note");
+      feedback.hidden = true;
+      feedback.setAttribute("role", "status");
+      card.append(feedback);
+      this.feedback = feedback;
+      this.root.append(card);
+      this.place(anchor);
+      card.focus({ preventScroll: true });
     }
 
     show(issue, anchor, handlers, alternatives = [issue]) {

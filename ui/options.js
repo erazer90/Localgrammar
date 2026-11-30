@@ -1,4 +1,4 @@
-const fields = ["enabled", "showInline", "styleHints", "groupSuggestions", "language"];
+const fields = ["enabled", "showInline", "styleHints", "groupSuggestions", "fixAll", "language"];
 const lists = ["personalDictionary", "ignoredRules", "pausedSites"];
 const status = document.getElementById("status");
 const element = id => document.getElementById(id);
@@ -30,8 +30,13 @@ function render(settings) {
     const input = element(key);
     if (key === "language") input.value = settings[key];
     else input.checked = settings[key];
-    input.disabled = false;
+    const locked = settings.managed?.locked.includes(key);
+    input.disabled = !!locked;
+    input.title = locked ? "Von deiner Organisation verwaltet" : "";
   }
+  element("managed-note").hidden = !settings.managed?.locked.length && !settings.managed?.pausedSites.length
+    && !settings.managed?.ignoredRules.length && !settings.organizationDictionary?.length;
+  element("dictionary-form").hidden = !!settings.managed?.locked.includes("personalDictionary");
   for (const key of lists) {
     const entries = settings[key].slice().sort(collator.compare);
     const previous = rendered.get(key);
@@ -50,6 +55,11 @@ function render(settings) {
       remove.textContent = key === "ignoredRules" ? "Aktivieren" : "Entfernen";
       remove.setAttribute("aria-label", `${value}: ${remove.textContent}`);
       remove.addEventListener("click", () => save({ key, value, remove: true }));
+      if (settings.managed?.[key]?.includes(value)) {
+        remove.disabled = true;
+        remove.textContent = "Organisation";
+        remove.setAttribute("aria-label", `${value}: von deiner Organisation verwaltet`);
+      }
       item.append(label, remove);
       list.append(item);
     }

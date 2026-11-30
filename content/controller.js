@@ -1,7 +1,9 @@
 (() => {
   const marks = new LGPMarks();
   const editorApi = LGPEditor;
-  const site = LGPSettings.hostname(location.ancestorOrigins[location.ancestorOrigins.length - 1] || location.href);
+  // Firefox has no location.ancestorOrigins. The background page still
+  // decides with the tab URL, this value only avoids needless work.
+  const site = LGPSettings.hostname(location.ancestorOrigins?.[location.ancestorOrigins.length - 1] || topLocation());
   const frame = LGPSettings.hostname(location.origin);
   let settings;
   let state;
@@ -10,6 +12,15 @@
   let press;
   let checking = false;
   let queued = false;
+  let warmed = false;
+
+  function topLocation() {
+    try {
+      return window.top.location.href;
+    } catch {
+      return location.href;
+    }
+  }
 
   function enabled() {
     return settings?.enabled && settings.showInline
@@ -144,7 +155,43 @@
       return;
     }
     const { editor, view, issues, ignored } = state;
-    marks.render(editor, view, issues.filter(issue => !ignored.has(issueKey(issue))));
+    const visible = issues.filter(issue => !ignored.has(issueKey(issue)));
+    const fixable = settings.fixAll ? visible.filter(issue => issue.suggestions.length
+      && editorApi.canReplace(view, issue)) : [];
+    marks.render(editor, view, visible, fixable.length >= 2
+      ? { count: fixable.length, open: anchor => showVariants(anchor) } : null);
+  }
+
+  function showVariants(anchor) {
+    const current = state;
+    if (!current?.view || !enabled()) return;
+    const checkedText = current.view.text;
+    if (editorApi.snapshot(current.editor).text !== checkedText) {
+      invalidate();
+      schedule(0);
+      return;
+    }
+    const issues = current.issues.filter(issue => !current.ignored.has(issueKey(issue))
+      && editorApi.canReplace(current.view, issue));
+    const variants = LGPVariants.build(checkedText, issues, { styleHints: settings.styleHints });
+    if (!variants.length) return;
+    marks.showVariants(anchor, variants, {
+      close: () => closeCard(true),
+      apply: variant => {
+        if (state !== current || current.view?.text !== checkedText) {
+          marks.status("Das Feld wurde geändert. Bitte erneut öffnen.");
+          return;
+        }
+        const applied = editorApi.applyAll(current.editor, checkedText, variant.edits);
+        if (!applied) {
+          marks.status("Der Editor hat die Korrektur abgelehnt.");
+          return;
+        }
+        closeCard(true);
+        invalidate();
+        schedule(0);
+      }
+    });
   }
 
   function render() {
@@ -240,6 +287,11 @@
       attributeFilter: ["contenteditable", "hidden", "readonly", "disabled", "type", "lang", "class", "style", "autocomplete", "data-local-grammar-ignore"]
     });
     resized.observe(editor);
+    // Start loading the language engine while the user begins to type.
+    if (!warmed) {
+      warmed = true;
+      chrome.runtime.sendMessage({ action: "grammar.warm", hint: editorApi.languageHint(editor) }).catch(() => {});
+    }
     schedule(30);
   }
 
