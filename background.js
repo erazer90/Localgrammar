@@ -4,6 +4,10 @@ import { MAX_TEXT } from "./engine/limits.js";
 
 const offscreen = "engine/offscreen.html";
 const menu = "check-selection";
+// Firefox has no offscreen documents. Its persistent background page runs
+// the worker directly and keeps the engine loaded between checks.
+const direct = !chrome.offscreen;
+let directHost;
 let creatingDocument;
 let settingsQueue = Promise.resolve();
 
@@ -22,15 +26,26 @@ function ensureOffscreen() {
   return creatingDocument;
 }
 
+async function engine(action, payload, idleMinutes) {
+  if (direct) {
+    directHost ??= (await import("./engine/host.js")).createEngineHost();
+    directHost.setIdleMinutes(idleMinutes);
+    return action === "worker.warm" ? directHost.warm(payload) : directHost.check(payload);
+  }
+  await ensureOffscreen();
+  return chrome.runtime.sendMessage({ action, payload, idleMinutes });
+}
+
+const dictionaryOf = settings => [...settings.personalDictionary, ...settings.organizationDictionary];
+
 async function check(text, hint, settings) {
   const preference = settings.language;
   const ignoredRules = settings.ignoredRules;
   if (typeof text !== "string" || !text.trim()) return { issues: [], engine: "wasm" };
   text = text.slice(0, MAX_TEXT + 2);
-  const payload = { text, preference, hint, dictionary: settings.personalDictionary, ignoredRules, styleHints: settings.styleHints };
+  const payload = { text, preference, hint, dictionary: dictionaryOf(settings), ignoredRules, styleHints: settings.styleHints };
   try {
-    await ensureOffscreen();
-    const result = await chrome.runtime.sendMessage({ action: "worker.check", payload });
+    const result = await engine("worker.check", payload, settings.engineIdleMinutes);
     if (result) return result;
   } catch {
     // The service worker can still run the small bounded fallback without a document.
@@ -38,8 +53,17 @@ async function check(text, hint, settings) {
   return fallbackCheck(text, preference, hint, ignoredRules, payload.dictionary, payload.styleHints);
 }
 
+class LockedSetting extends Error {}
+
 async function save({ key, value, remove }) {
-  const stored = await LGPSettings.read();
+  const policy = await LGPSettings.readPolicy();
+  const current = LGPSettings.applyPolicy(await LGPSettings.readUser(), policy);
+  if (current.managed.locked.includes(key)) throw new LockedSetting();
+  if (remove && ["pausedSites", "ignoredRules"].includes(key) && typeof value === "string"
+      && current.managed[key].includes(key === "pausedSites" ? LGPSettings.hostname(value) : value.trim())) {
+    throw new LockedSetting();
+  }
+  const stored = await LGPSettings.readUser();
   if (["enabled", "showInline", "styleHints", "groupSuggestions"].includes(key) && typeof value === "boolean") {
     stored[key] = value;
   } else if (key === "language" && ["de", "en", "en-GB", "auto"].includes(value)) {
@@ -65,7 +89,7 @@ async function save({ key, value, remove }) {
     throw new Error("Invalid setting");
   }
   await chrome.storage.local.set({ [key]: stored[key] });
-  return stored;
+  return LGPSettings.applyPolicy(stored, policy);
 }
 
 chrome.runtime.onInstalled.addListener(() => {
@@ -108,8 +132,18 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     if (!extensionPage && !["personalDictionary", "ignoredRules"].includes(message.operation?.key)) return;
     const update = settingsQueue.then(() => save(message.operation ?? {}));
     settingsQueue = update.catch(() => {});
-    update.then(settings => reply({ ok: true, settings }), () => reply({ ok: false }));
+    update.then(settings => reply({ ok: true, settings }),
+      error => reply({ ok: false, locked: error instanceof LockedSetting }));
     return true;
+  }
+  if (message.action === "grammar.warm") {
+    if (!sender.tab) return;
+    LGPSettings.read().then(settings => {
+      if (!settings.enabled || !settings.showInline) return;
+      const hint = typeof message.hint === "string" ? message.hint.slice(0, 32) : "";
+      return engine("worker.warm", { preference: settings.language, hint }, settings.engineIdleMinutes);
+    }).catch(() => {});
+    return;
   }
   const preview = message.action === "grammar.preview";
   if (!preview && message.action !== "grammar.check") return;
@@ -127,7 +161,7 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     if (preview) {
       if (!inline || typeof message.text !== "string") return { unavailable: true, issues: [] };
       return fallbackCheck(message.text.slice(0, MAX_TEXT), settings.language, hint, settings.ignoredRules,
-        settings.personalDictionary, settings.styleHints);
+        dictionaryOf(settings), settings.styleHints);
     }
     return check(message.text, hint, settings);
   }).then(reply, () => reply({ unavailable: true, issues: [] }));

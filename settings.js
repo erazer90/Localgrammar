@@ -1,4 +1,7 @@
 (() => {
+  // Firefox exposes the same promise-based APIs under `browser`.
+  if (globalThis.browser?.runtime?.id && !globalThis.chrome?.runtime?.id) globalThis.chrome = globalThis.browser;
+
   const defaults = Object.freeze({
     enabled: true,
     language: "de",
@@ -9,6 +12,8 @@
     ignoredRules: [],
     pausedSites: []
   });
+  const booleans = ["enabled", "showInline", "styleHints", "groupSuggestions"];
+  const languages = ["de", "en", "en-GB", "auto"];
 
   function hostname(value) {
     try {
@@ -32,28 +37,76 @@
     return Array.isArray(values) ? values.filter(value => typeof value === "string") : [];
   }
 
+  function normalizeLanguage(language) {
+    if (language === "de-DE") return "de";
+    if (language === "en-US") return "en";
+    return languages.includes(language) ? language : null;
+  }
+
   function normalize(stored) {
-    let language = stored.language;
-    if (language === "de-DE") language = "de";
-    if (language === "en-US") language = "en";
     return {
       enabled: stored.enabled !== false,
       showInline: stored.showInline !== false,
       styleHints: stored.styleHints !== false,
       groupSuggestions: stored.groupSuggestions !== false,
-      language: ["de", "en", "en-GB", "auto"].includes(language) ? language : "de",
+      language: normalizeLanguage(stored.language) ?? "de",
       personalDictionary: strings(stored.personalDictionary),
       ignoredRules: strings(stored.ignoredRules),
       pausedSites: [...new Set(strings(stored.pausedSites).map(hostname).filter(Boolean))]
     };
   }
 
-  const read = async () => normalize(await chrome.storage.local.get(defaults));
+  // Administrators set policies through chrome.storage.managed (Chromium
+  // policy, Firefox policies.json). Policy values win over user settings,
+  // and policy list entries cannot be removed by the user.
+  async function readPolicy() {
+    try {
+      const managed = await chrome.storage.managed?.get(null);
+      return managed && typeof managed === "object" ? managed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function applyPolicy(settings, policy) {
+    const locked = [];
+    for (const key of booleans) {
+      if (typeof policy[key] === "boolean") {
+        settings[key] = policy[key];
+        locked.push(key);
+      }
+    }
+    const language = normalizeLanguage(policy.language);
+    if (language) {
+      settings.language = language;
+      locked.push("language");
+    }
+    const lists = {
+      pausedSites: strings(policy.pausedSites).map(hostname).filter(Boolean),
+      ignoredRules: strings(policy.ignoredRules).map(value => value.trim().slice(0, 250)).filter(Boolean),
+      organizationDictionary: strings(policy.organizationDictionary).map(word => word.trim().normalize("NFC")).filter(validWord)
+    };
+    settings.pausedSites = [...new Set([...lists.pausedSites, ...settings.pausedSites])];
+    settings.ignoredRules = [...new Set([...lists.ignoredRules, ...settings.ignoredRules])];
+    settings.organizationDictionary = lists.organizationDictionary;
+    if (policy.disablePersonalDictionary === true) {
+      settings.personalDictionary = [];
+      locked.push("personalDictionary");
+    }
+    settings.engineIdleMinutes = Number.isInteger(policy.engineIdleMinutes)
+      ? Math.min(Math.max(policy.engineIdleMinutes, 1), 480) : 15;
+    settings.managed = { locked, pausedSites: lists.pausedSites, ignoredRules: lists.ignoredRules };
+    return settings;
+  }
+
+  const readUser = async () => normalize(await chrome.storage.local.get(defaults));
+  const read = async () => applyPolicy(await readUser(), await readPolicy());
   const update = async operation => {
     const result = await chrome.runtime.sendMessage({ action: "settings.update", operation });
-    if (!result?.ok) throw new Error("Einstellungen konnten nicht gespeichert werden.");
+    if (!result?.ok) throw new Error(result?.locked ? "Diese Einstellung wird von deiner Organisation verwaltet."
+      : "Einstellungen konnten nicht gespeichert werden.");
     return result.settings;
   };
 
-  globalThis.LGPSettings = { read, update, hostname, wordKey, validWord };
+  globalThis.LGPSettings = { read, readUser, readPolicy, applyPolicy, update, hostname, wordKey, validWord };
 })();

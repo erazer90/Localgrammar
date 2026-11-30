@@ -1,7 +1,9 @@
 (() => {
   const marks = new LGPMarks();
   const editorApi = LGPEditor;
-  const site = LGPSettings.hostname(location.ancestorOrigins[location.ancestorOrigins.length - 1] || location.href);
+  // Firefox has no location.ancestorOrigins. The background page still
+  // decides with the tab URL, this value only avoids needless work.
+  const site = LGPSettings.hostname(location.ancestorOrigins?.[location.ancestorOrigins.length - 1] || topLocation());
   const frame = LGPSettings.hostname(location.origin);
   let settings;
   let state;
@@ -10,6 +12,15 @@
   let press;
   let checking = false;
   let queued = false;
+  let warmed = false;
+
+  function topLocation() {
+    try {
+      return window.top.location.href;
+    } catch {
+      return location.href;
+    }
+  }
 
   function enabled() {
     return settings?.enabled && settings.showInline
@@ -240,6 +251,11 @@
       attributeFilter: ["contenteditable", "hidden", "readonly", "disabled", "type", "lang", "class", "style", "autocomplete", "data-local-grammar-ignore"]
     });
     resized.observe(editor);
+    // Start loading the language engine while the user begins to type.
+    if (!warmed) {
+      warmed = true;
+      chrome.runtime.sendMessage({ action: "grammar.warm", hint: editorApi.languageHint(editor) }).catch(() => {});
+    }
     schedule(30);
   }
 

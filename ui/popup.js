@@ -10,6 +10,10 @@ function render(settings) {
   enabled.closest(".row").querySelector("small").textContent = settings.enabled ? "Prüft offline auf deinem Gerät." : "Die Prüfung ist pausiert.";
   language.value = settings.language;
   siteToggle.checked = !!site && !settings.pausedSites.includes(site);
+  const locked = settings.managed?.locked ?? [];
+  enabled.disabled = locked.includes("enabled");
+  language.disabled = locked.includes("language");
+  if (site) siteToggle.disabled = !!settings.managed?.pausedSites.includes(site);
 }
 
 async function save(operation) {
@@ -30,8 +34,6 @@ document.getElementById("options").addEventListener("click", () => chrome.runtim
 
 LGPSettings.read().then(settings => {
   render(settings);
-  enabled.disabled = false;
-  language.disabled = false;
   chrome.storage.onChanged.addListener((_changes, area) => {
     if (area === "local") LGPSettings.read().then(render).catch(() => {});
   });
@@ -43,8 +45,8 @@ LGPSettings.read().then(settings => {
 chrome.tabs.query({ active: true, currentWindow: true }).then(async ([tab]) => {
   site = LGPSettings.hostname(tab?.url ?? "");
   if (site) siteLabel.textContent = site;
-  render(await LGPSettings.read());
   siteToggle.disabled = !site;
+  render(await LGPSettings.read());
 }).catch(() => {
   siteLabel.textContent = "Website nicht verfügbar";
 });

@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "properties": {
+    "enabled": { "title": "Prüfung aktivieren", "description": "Schaltet die Prüfung für alle Websites ein oder aus.", "type": "boolean" },
+    "showInline": { "title": "Inline-Markierungen", "description": "Zeigt Markierungen direkt in Textfeldern.", "type": "boolean" },
+    "styleHints": { "title": "Stilhinweise", "description": "Zeigt optionale Stil- und Typografiehinweise.", "type": "boolean" },
+    "groupSuggestions": { "title": "Gebündelte Korrekturen", "description": "Bietet benachbarte Korrekturen gemeinsam an.", "type": "boolean" },
+    "language": { "title": "Sprache", "description": "de, en, en-GB oder auto.", "type": "string", "enum": ["de", "en", "en-GB", "auto"] },
+    "pausedSites": { "title": "Ausgenommene Websites", "description": "Hostnamen ohne Prüfung, z. B. Fachverfahren mit eigener Rechtschreibprüfung.", "type": "array", "items": { "type": "string" } },
+    "ignoredRules": { "title": "Ignorierte Regeln", "description": "Regel-IDs, die organisationsweit nicht angezeigt werden.", "type": "array", "items": { "type": "string" } },
+    "organizationDictionary": { "title": "Organisationswörterbuch", "description": "Fachbegriffe, Einrichtungs- und Produktnamen, die als richtig gelten.", "type": "array", "items": { "type": "string" } },
+    "disablePersonalDictionary": { "title": "Persönliches Wörterbuch sperren", "description": "Verhindert eigene Wörterbucheinträge.", "type": "boolean" },
+    "engineIdleMinutes": { "title": "Leerlaufzeit der Engine in Minuten", "description": "Nach dieser Zeit ohne Prüfung gibt die Erweiterung den Arbeitsspeicher der Engine frei (1 bis 480, Standard 15). Kürzere Werte sparen RAM auf Terminalservern, längere vermeiden Kaltstarts.", "type": "integer", "minimum": 1, "maximum": 480 }
+  }
+}
