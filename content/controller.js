@@ -155,7 +155,43 @@
       return;
     }
     const { editor, view, issues, ignored } = state;
-    marks.render(editor, view, issues.filter(issue => !ignored.has(issueKey(issue))));
+    const visible = issues.filter(issue => !ignored.has(issueKey(issue)));
+    const fixable = settings.fixAll ? visible.filter(issue => issue.suggestions.length
+      && editorApi.canReplace(view, issue)) : [];
+    marks.render(editor, view, visible, fixable.length >= 2
+      ? { count: fixable.length, open: anchor => showVariants(anchor) } : null);
+  }
+
+  function showVariants(anchor) {
+    const current = state;
+    if (!current?.view || !enabled()) return;
+    const checkedText = current.view.text;
+    if (editorApi.snapshot(current.editor).text !== checkedText) {
+      invalidate();
+      schedule(0);
+      return;
+    }
+    const issues = current.issues.filter(issue => !current.ignored.has(issueKey(issue))
+      && editorApi.canReplace(current.view, issue));
+    const variants = LGPVariants.build(checkedText, issues, { styleHints: settings.styleHints });
+    if (!variants.length) return;
+    marks.showVariants(anchor, variants, {
+      close: () => closeCard(true),
+      apply: variant => {
+        if (state !== current || current.view?.text !== checkedText) {
+          marks.status("Das Feld wurde geändert. Bitte erneut öffnen.");
+          return;
+        }
+        const applied = editorApi.applyAll(current.editor, checkedText, variant.edits);
+        if (!applied) {
+          marks.status("Der Editor hat die Korrektur abgelehnt.");
+          return;
+        }
+        closeCard(true);
+        invalidate();
+        schedule(0);
+      }
+    });
   }
 
   function render() {

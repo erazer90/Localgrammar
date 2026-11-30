@@ -29,6 +29,7 @@
       "js": [
         "settings.js",
         "content/editor.js",
+        "content/variants.js",
         "content/marks.js",
         "content/controller.js"
       ],

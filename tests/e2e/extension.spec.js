@@ -426,3 +426,52 @@ test("a silent editor update cannot apply a suggestion to the previous text", as
     await page.close();
   }
 });
+
+async function openFixAll(page, field) {
+  const box = await field.boundingBox();
+  // The button sits in the bottom right corner of the field.
+  await expect(async () => {
+    await page.mouse.click(box.x + box.width - 40, box.y + box.height - 19);
+    await expect(page.locator("local-grammar-pro")).toBeFocused({ timeout: 1000 });
+  }).toPass({ timeout: 35_000 });
+  // The card must survive later redraws, e.g. on scroll.
+  await page.mouse.wheel(0, 1);
+  await page.waitForTimeout(300);
+  await expect(page.locator("local-grammar-pro")).toBeFocused();
+  await page.keyboard.press("Tab"); // Close button
+  await page.keyboard.press("Tab"); // First variant
+}
+
+test("fix all applies a complete variant with one undo in a textarea and keeps rich formatting", async () => {
+  const page = await context.newPage();
+  try {
+    await page.goto(origin);
+    const plain = page.locator("#plain");
+    await plain.evaluate(element => {
+      element.style.height = "120px";
+      element.value = "Die Unterlagen liegt im Sekretariat. Die Gramatik ist schwierig.";
+      element.focus();
+    });
+    await openFixAll(page, plain);
+    await page.keyboard.press("Enter");
+    await expect(plain).toHaveValue("Die Unterlagen liegen im Sekretariat. Die Grammatik ist schwierig.");
+    await plain.focus();
+    await page.keyboard.press("Control+z");
+    await expect(plain).toHaveValue("Die Unterlagen liegt im Sekretariat. Die Gramatik ist schwierig.");
+
+    const editor = page.locator("#editor");
+    await editor.evaluate(element => {
+      element.setAttribute("contenteditable", "true");
+      element.style.height = "120px";
+      element.innerHTML = "Die <b>Unterlagen</b> liegt bereit. Die <em>Gramatik</em> ist schwierig.";
+      element.focus();
+    });
+    await openFixAll(page, editor);
+    await page.keyboard.press("Enter");
+    await expect(editor).toHaveText("Die Unterlagen liegen bereit. Die Grammatik ist schwierig.");
+    await expect(editor.locator("b")).toHaveText("Unterlagen");
+    await expect(editor.locator("em")).toHaveText("Grammatik");
+  } finally {
+    await page.close();
+  }
+});

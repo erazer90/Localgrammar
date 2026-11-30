@@ -13,7 +13,8 @@ export default defineConfig([
         chrome: "readonly",
         LGPEditor: "readonly",
         LGPMarks: "readonly",
-        LGPSettings: "readonly"
+        LGPSettings: "readonly",
+        LGPVariants: "readonly"
       }
     }
   },

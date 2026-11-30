@@ -64,7 +64,7 @@ async function save({ key, value, remove }) {
     throw new LockedSetting();
   }
   const stored = await LGPSettings.readUser();
-  if (["enabled", "showInline", "styleHints", "groupSuggestions"].includes(key) && typeof value === "boolean") {
+  if (["enabled", "showInline", "styleHints", "groupSuggestions", "fixAll"].includes(key) && typeof value === "boolean") {
     stored[key] = value;
   } else if (key === "language" && ["de", "en", "en-GB", "auto"].includes(value)) {
     stored[key] = value;

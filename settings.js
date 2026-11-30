@@ -8,11 +8,12 @@
     showInline: true,
     styleHints: true,
     groupSuggestions: true,
+    fixAll: true,
     personalDictionary: [],
     ignoredRules: [],
     pausedSites: []
   });
-  const booleans = ["enabled", "showInline", "styleHints", "groupSuggestions"];
+  const booleans = ["enabled", "showInline", "styleHints", "groupSuggestions", "fixAll"];
   const languages = ["de", "en", "en-GB", "auto"];
 
   function hostname(value) {
@@ -49,6 +50,7 @@
       showInline: stored.showInline !== false,
       styleHints: stored.styleHints !== false,
       groupSuggestions: stored.groupSuggestions !== false,
+      fixAll: stored.fixAll !== false,
       language: normalizeLanguage(stored.language) ?? "de",
       personalDictionary: strings(stored.personalDictionary),
       ignoredRules: strings(stored.ignoredRules),

@@ -1,4 +1,4 @@
-const fields = ["enabled", "showInline", "styleHints", "groupSuggestions", "language"];
+const fields = ["enabled", "showInline", "styleHints", "groupSuggestions", "fixAll", "language"];
 const lists = ["personalDictionary", "ignoredRules", "pausedSites"];
 const status = document.getElementById("status");
 const element = id => document.getElementById(id);

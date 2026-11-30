@@ -5,6 +5,7 @@
     "showInline": { "title": "Inline-Markierungen", "description": "Zeigt Markierungen direkt in Textfeldern.", "type": "boolean" },
     "styleHints": { "title": "Stilhinweise", "description": "Zeigt optionale Stil- und Typografiehinweise.", "type": "boolean" },
     "groupSuggestions": { "title": "Gebündelte Korrekturen", "description": "Bietet benachbarte Korrekturen gemeinsam an.", "type": "boolean" },
+    "fixAll": { "title": "Alles korrigieren", "description": "Zeigt am Textfeld eine Schaltfläche mit vollständig korrigierten Fassungen.", "type": "boolean" },
     "language": { "title": "Sprache", "description": "de, en, en-GB oder auto.", "type": "string", "enum": ["de", "en", "en-GB", "auto"] },
     "pausedSites": { "title": "Ausgenommene Websites", "description": "Hostnamen ohne Prüfung, z. B. Fachverfahren mit eigener Rechtschreibprüfung.", "type": "array", "items": { "type": "string" } },
     "ignoredRules": { "title": "Ignorierte Regeln", "description": "Regel-IDs, die organisationsweit nicht angezeigt werden.", "type": "array", "items": { "type": "string" } },

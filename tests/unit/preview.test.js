@@ -50,3 +50,33 @@ test("an initial preview is replaced by the full result and a late preview is di
     assert.deepEqual(shown, previewFirst ? ["fallback", "wasm"] : ["wasm"]);
   }
 });
+
+test("fix-all variants apply non-overlapping edits and offer distinct alternatives", async () => {
+  const source = await readFile(new URL("../../content/variants.js", import.meta.url), "utf8");
+  const sandbox = {};
+  sandbox.globalThis = sandbox;
+  runInNewContext(source, sandbox);
+  const text = "Die Unterlagen liegt bereit wenn du kommst. Das ist ein Tset.";
+  const issue = (original, suggestions, kind = "grammar", extra = {}) => {
+    const start = text.indexOf(original);
+    return { start, end: start + original.length, original, suggestions, kind, ...extra };
+  };
+  const comma = { start: text.indexOf(" wenn"), end: text.indexOf(" wenn"), original: "", suggestions: [","], kind: "grammar" };
+  const issues = [
+    issue("liegt", ["liegen"], "grammar", { preferred: true }),
+    comma,
+    issue("Tset", ["Test", "Set"], "spelling"),
+    issue("Das ist", ["Dies ist"], "style")
+  ];
+  const variants = sandbox.LGPVariants.build(text, issues);
+  assert.deepEqual([...variants.map(variant => variant.id)], ["recommended", "style", "alternative"]);
+  assert.equal(variants[0].text, "Die Unterlagen liegen bereit, wenn du kommst. Das ist ein Test.");
+  assert.equal(variants[1].text, "Die Unterlagen liegen bereit, wenn du kommst. Dies ist ein Test.");
+  assert.equal(variants[2].text, "Die Unterlagen liegen bereit, wenn du kommst. Das ist ein Set.");
+  assert.equal(variants[0].changes[0].removed, "liegt");
+  assert.equal(variants[0].changes[0].added, "liegen");
+  const noStyle = sandbox.LGPVariants.build(text, issues, { styleHints: false });
+  assert.equal(noStyle.some(variant => variant.id === "style"), false);
+  const stale = sandbox.LGPVariants.build(text.replace("liegt", "liegen"), [issues[0]]);
+  assert.equal(stale.length, 0);
+});
