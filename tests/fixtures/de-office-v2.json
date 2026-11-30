@@ -1,0 +1,857 @@
+[
+  {
+    "id": "mail-01",
+    "genre": "E-Mail",
+    "text": "Hallo Herr Albers,\n\nanbei sende ich Ihnen die überarbeitete Fassung. Die Änderungen sind gelb markiert.",
+    "edits": []
+  },
+  {
+    "id": "mail-02",
+    "genre": "E-Mail",
+    "text": "Liebe Kolleginnen und Kollegen,\n\nam Freitag bleibt die Telefonzentrale ab 12 Uhr geschlossen. Dringende Anfragen leitet bitte an Frau Yilmaz weiter.",
+    "edits": []
+  },
+  {
+    "id": "mail-03",
+    "genre": "E-Mail",
+    "text": "Guten Tag Frau Becker\n\nvielen Dank für Ihre schnelle Rückmeldung.",
+    "edits": [
+      {
+        "start": 21,
+        "end": 21,
+        "category": "Zeichensetzung",
+        "replacements": [
+          ","
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mail-04",
+    "genre": "E-Mail",
+    "text": "Hallo Jonas,\n\nich habe die Präsentation angepasst und die Zahlen aus dem dritten Quartal ergänzt. Schau bitte noch einmal drüber.",
+    "edits": []
+  },
+  {
+    "id": "mail-05",
+    "genre": "E-Mail",
+    "text": "Die Unterlagen für die Prüfung liegt im Sekretariat bereit.",
+    "edits": [
+      {
+        "start": 31,
+        "end": 36,
+        "category": "Grammatik",
+        "replacements": [
+          "liegen"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mail-06",
+    "genre": "E-Mail",
+    "text": "Ich melde mich sobald ich mit der Buchhaltung gesprochen habe.",
+    "edits": [
+      {
+        "start": 14,
+        "end": 14,
+        "category": "Zeichensetzung",
+        "replacements": [
+          ","
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mail-07",
+    "genre": "E-Mail",
+    "text": "Bitte geben Sie mir bis Mittwoch Bescheid, ob der Termin für Sie passt.",
+    "edits": []
+  },
+  {
+    "id": "mail-08",
+    "genre": "E-Mail",
+    "text": "Leider konnte ich Sie telefonisch nicht erreichen. Ich versuche es morgen nocheinmal.",
+    "edits": [
+      {
+        "start": 74,
+        "end": 84,
+        "category": "Rechtschreibung",
+        "replacements": [
+          "noch einmal"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mail-09",
+    "genre": "E-Mail",
+    "text": "Wie besprochen schicke ich Ihnen die Liste der Teilnehmenden. Die markierten Personen haben bereits zugesagt.",
+    "edits": []
+  },
+  {
+    "id": "mail-10",
+    "genre": "E-Mail",
+    "text": "Das Protokoll das wir in der letzten Sitzung beschlossen haben liegt im Teamordner.",
+    "edits": [
+      {
+        "start": 13,
+        "end": 13,
+        "category": "Zeichensetzung",
+        "replacements": [
+          ","
+        ]
+      },
+      {
+        "start": 62,
+        "end": 62,
+        "category": "Zeichensetzung",
+        "replacements": [
+          ","
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mail-11",
+    "genre": "E-Mail",
+    "text": "Ich gehe davon aus dass die Lieferung pünktlich ankommt.",
+    "edits": [
+      {
+        "start": 18,
+        "end": 18,
+        "category": "Zeichensetzung",
+        "replacements": [
+          ","
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mail-12",
+    "genre": "E-Mail",
+    "text": "Hallo Frau Krüger,\n\nkönnten Sie mir die Rechnung noch einmal zusenden? Die erste Datei lässt sich nicht öffnen.",
+    "edits": []
+  },
+  {
+    "id": "mail-13",
+    "genre": "E-Mail",
+    "text": "Für die Fortbildung im Mai hat sich bisher zwölf Mitarbeitende angemeldet.",
+    "edits": [
+      {
+        "start": 27,
+        "end": 30,
+        "category": "Grammatik",
+        "replacements": [
+          "haben"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mail-14",
+    "genre": "E-Mail",
+    "text": "Wir bedanken uns für Ihr Vertrauen und freuen uns auf die weitere Zusammenarbeit.",
+    "edits": []
+  },
+  {
+    "id": "mail-15",
+    "genre": "E-Mail",
+    "text": "Die neue Kollegin beginnt am montag in der Verwaltung.",
+    "edits": [
+      {
+        "start": 29,
+        "end": 35,
+        "category": "Rechtschreibung",
+        "replacements": [
+          "Montag"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mail-16",
+    "genre": "E-Mail",
+    "text": "Sehr geehrte Damen und Herren,\n\nhiermit kündige ich meinen Vertrag fristgerecht zum Monatsende.",
+    "edits": []
+  },
+  {
+    "id": "mail-17",
+    "genre": "E-Mail",
+    "text": "Bei Rückfragen stehe ich Ihnen gerne zur Verfügung. Ich bin ab Montag wieder im Büro.",
+    "edits": []
+  },
+  {
+    "id": "mail-18",
+    "genre": "E-Mail",
+    "text": "Ich hoffe das wir das Thema am Donnerstag abschließen können.",
+    "edits": [
+      {
+        "start": 9,
+        "end": 9,
+        "category": "Zeichensetzung",
+        "replacements": [
+          ","
+        ]
+      },
+      {
+        "start": 10,
+        "end": 13,
+        "category": "Grammatik",
+        "replacements": [
+          "dass"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mail-19",
+    "genre": "E-Mail",
+    "text": "Die Kosten für die Reparatur übernimmt die Mieterinnen nicht.",
+    "edits": [
+      {
+        "start": 29,
+        "end": 38,
+        "category": "Grammatik",
+        "replacements": [
+          "übernehmen"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mail-20",
+    "genre": "E-Mail",
+    "text": "Was wir im letzten Jahr geplant haben, setzen wir jetzt Schritt für Schritt um.",
+    "edits": []
+  },
+  {
+    "id": "mail-21",
+    "genre": "E-Mail",
+    "text": "Hi Sven\n\nhast du schon mit dem Vermieter gesprochen?",
+    "edits": [
+      {
+        "start": 9,
+        "end": 13,
+        "category": "Rechtschreibung",
+        "replacements": [
+          "Hast"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mail-22",
+    "genre": "E-Mail",
+    "text": "Ihre Anfrage haben wir an die zuständige Abteilung weitergeleitet. Sie erhalten innerhalb von zwei Werktagen eine Antwort.",
+    "edits": []
+  },
+  {
+    "id": "mail-23",
+    "genre": "E-Mail",
+    "text": "Am Dienstag findet die Besprechung im großen Konferenzraum statt. Bringt bitte eure Laptops mit.",
+    "edits": []
+  },
+  {
+    "id": "mail-24",
+    "genre": "E-Mail",
+    "text": "Ich bitte um Verständnis dass die Bearbeitung etwas länger dauert.",
+    "edits": [
+      {
+        "start": 24,
+        "end": 24,
+        "category": "Zeichensetzung",
+        "replacements": [
+          ","
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mail-25",
+    "genre": "E-Mail",
+    "text": "Seit dem Umstellung funktioniert der Zugriff auf das Laufwerk nicht mehr.",
+    "edits": [
+      {
+        "start": 5,
+        "end": 8,
+        "category": "Grammatik",
+        "replacements": [
+          "der"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mail-26",
+    "genre": "E-Mail",
+    "text": "Wir haben die Unterlagen gestern erhalten und melden uns bis zum nächstmöglichen Termin.",
+    "edits": []
+  },
+  {
+    "id": "ticket-01",
+    "genre": "Ticket",
+    "text": "Beim Öffnen der Anwendung erscheint eine Fehlermeldung. Ein Neustart des Rechners hat nichts geändert.",
+    "edits": []
+  },
+  {
+    "id": "ticket-02",
+    "genre": "Ticket",
+    "text": "Seit dem Update funktioniert die Drucker im zweiten Stock nicht mehr.",
+    "edits": [
+      {
+        "start": 16,
+        "end": 28,
+        "category": "Grammatik",
+        "replacements": [
+          "funktionieren"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ticket-03",
+    "genre": "Ticket",
+    "text": "Nach der Anmeldung wird die Kalendereinträge doppelt angezeigt.",
+    "edits": [
+      {
+        "start": 19,
+        "end": 23,
+        "category": "Grammatik",
+        "replacements": [
+          "werden"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ticket-04",
+    "genre": "Ticket",
+    "text": "Der Benutzer kann sich nicht anmelden, weil sein Passwort abgelaufen ist.",
+    "edits": []
+  },
+  {
+    "id": "ticket-05",
+    "genre": "Ticket",
+    "text": "Die Synchronisierung bricht ab wenn die Datei größer als 2 GB ist.",
+    "edits": [
+      {
+        "start": 30,
+        "end": 30,
+        "category": "Zeichensetzung",
+        "replacements": [
+          ","
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ticket-06",
+    "genre": "Ticket",
+    "text": "Im Posteingang fehlt seit heute Morgen alle Nachrichten vom Wochenende.",
+    "edits": [
+      {
+        "start": 15,
+        "end": 20,
+        "category": "Grammatik",
+        "replacements": [
+          "fehlen"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ticket-07",
+    "genre": "Ticket",
+    "text": "Bitte prüfen Sie ob das Zertifikat auf dem Server noch gültig ist.",
+    "edits": [
+      {
+        "start": 16,
+        "end": 16,
+        "category": "Zeichensetzung",
+        "replacements": [
+          ","
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ticket-08",
+    "genre": "Ticket",
+    "text": "Die Fehlermeldung tritt nur auf, wenn mehrere Personen gleichzeitig dieselbe Datei bearbeiten.",
+    "edits": []
+  },
+  {
+    "id": "ticket-09",
+    "genre": "Ticket",
+    "text": "Auf dem Tablet zeigt die beiden Apps unterschiedliche Uhrzeiten an.",
+    "edits": [
+      {
+        "start": 15,
+        "end": 20,
+        "category": "Grammatik",
+        "replacements": [
+          "zeigen"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ticket-10",
+    "genre": "Ticket",
+    "text": "Der Export als PDF funktioniert. Beim Export als Excel-Datei fehlen dagegen die Spaltenüberschriften.",
+    "edits": []
+  },
+  {
+    "id": "ticket-11",
+    "genre": "Ticket",
+    "text": "Das Fenster das beim Start erscheint lässt sich nicht schließen.",
+    "edits": [
+      {
+        "start": 11,
+        "end": 11,
+        "category": "Zeichensetzung",
+        "replacements": [
+          ","
+        ]
+      },
+      {
+        "start": 36,
+        "end": 36,
+        "category": "Zeichensetzung",
+        "replacements": [
+          ","
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ticket-12",
+    "genre": "Ticket",
+    "text": "Die Tastatur am Empfang reagieren nur noch verzögert.",
+    "edits": [
+      {
+        "start": 24,
+        "end": 33,
+        "category": "Grammatik",
+        "replacements": [
+          "reagiert"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ticket-13",
+    "genre": "Ticket",
+    "text": "Wir benötigen für den neuen Mitarbeiter einen Zugang zum intranet.",
+    "edits": [
+      {
+        "start": 57,
+        "end": 65,
+        "category": "Rechtschreibung",
+        "replacements": [
+          "Intranet"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ticket-14",
+    "genre": "Ticket",
+    "text": "Ich habe den Cache geleert und den Browser neu gestartet. Das Problem besteht weiterhin.",
+    "edits": []
+  },
+  {
+    "id": "ticket-15",
+    "genre": "Ticket",
+    "text": "Nach dem Speichern verschwinden die Kommentare, die vorher im Dokument standen.",
+    "edits": []
+  },
+  {
+    "id": "ticket-16",
+    "genre": "Ticket",
+    "text": "Die Lizenzen für das Grafikprogramm läuft Ende des Monats aus.",
+    "edits": [
+      {
+        "start": 36,
+        "end": 41,
+        "category": "Grammatik",
+        "replacements": [
+          "laufen"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ticket-17",
+    "genre": "Ticket",
+    "text": "Der Fehler lässt sich reproduziren, wenn man zweimal auf Speichern klickt.",
+    "edits": [
+      {
+        "start": 22,
+        "end": 34,
+        "category": "Rechtschreibung",
+        "replacements": [
+          "reproduzieren"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ticket-18",
+    "genre": "Ticket",
+    "text": "Weil der Server neu gestartet wurde sind die Freigaben kurz nicht erreichbar gewesen.",
+    "edits": [
+      {
+        "start": 35,
+        "end": 35,
+        "category": "Zeichensetzung",
+        "replacements": [
+          ","
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ticket-19",
+    "genre": "Ticket",
+    "text": "Im Teamkanal sieht man die Dateien, die gestern hochgeladen wurden.",
+    "edits": []
+  },
+  {
+    "id": "ticket-20",
+    "genre": "Ticket",
+    "text": "Die Monitore im Schulungsraum flackert seit dem Umzug.",
+    "edits": [
+      {
+        "start": 30,
+        "end": 38,
+        "category": "Grammatik",
+        "replacements": [
+          "flackern"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ticket-21",
+    "genre": "Ticket",
+    "text": "Wenn die Verbindung abbricht, speichert das Programm den letzten Stand automatisch.",
+    "edits": []
+  },
+  {
+    "id": "ticket-22",
+    "genre": "Ticket",
+    "text": "Der Zugriff auf die gemeinsamen Ordner ist für Externe gesperrt.",
+    "edits": []
+  },
+  {
+    "id": "ticket-23",
+    "genre": "Ticket",
+    "text": "Die Anzeige im Dashboard aktualisiert sich nicht, obwohl neue Daten vorliegen.",
+    "edits": []
+  },
+  {
+    "id": "ticket-24",
+    "genre": "Ticket",
+    "text": "Für das Projekt wurden drei neue Laufwerke angelegt. Die Berechtigungen fehlen noch.",
+    "edits": []
+  },
+  {
+    "id": "ticket-25",
+    "genre": "Ticket",
+    "text": "Das Update würde gestern Abend erfolgreich installiert, trotzdem startet der Dienst nicht.",
+    "edits": [
+      {
+        "start": 11,
+        "end": 16,
+        "category": "Grammatik",
+        "replacements": [
+          "wurde"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ticket-26",
+    "genre": "Ticket",
+    "text": "Zwischen den beiden Standorten bricht die Verbindung regelmäßig ab.",
+    "edits": []
+  },
+  {
+    "id": "form-01",
+    "genre": "Formular",
+    "text": "Bitte füllen Sie alle Pflichtfelder aus und laden Sie eine Kopie Ihres Ausweises hoch.",
+    "edits": []
+  },
+  {
+    "id": "form-02",
+    "genre": "Formular",
+    "text": "Weitere hinweise: Die Abholung ist nur vormittags möglich.",
+    "edits": [
+      {
+        "start": 8,
+        "end": 16,
+        "category": "Rechtschreibung",
+        "replacements": [
+          "Hinweise"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "form-03",
+    "genre": "Formular",
+    "text": "Gewünschter Termin: in der zweiten Woche nach den Ferien, möglichst am Vormittag.",
+    "edits": []
+  },
+  {
+    "id": "form-04",
+    "genre": "Formular",
+    "text": "Die Unterlagen können Sie an der Empfang im Erdgeschoss abgeben.",
+    "edits": [
+      {
+        "start": 29,
+        "end": 32,
+        "category": "Grammatik",
+        "replacements": [
+          "dem"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "form-05",
+    "genre": "Formular",
+    "text": "Falls Sie Rückfragen haben erreichen Sie uns unter der angegebenen Nummer.",
+    "edits": [
+      {
+        "start": 26,
+        "end": 26,
+        "category": "Zeichensetzung",
+        "replacements": [
+          ","
+        ]
+      }
+    ]
+  },
+  {
+    "id": "form-06",
+    "genre": "Formular",
+    "text": "Ich bin damit einverstanden, dass meine Angaben zur Bearbeitung gespeichert werden.",
+    "edits": []
+  },
+  {
+    "id": "form-07",
+    "genre": "Formular",
+    "text": "Grund der Anfrage: Die Heizung im Büro funktionieren nicht.",
+    "edits": [
+      {
+        "start": 39,
+        "end": 52,
+        "category": "Grammatik",
+        "replacements": [
+          "funktioniert"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "form-08",
+    "genre": "Formular",
+    "text": "Zusätzliche bemerkungen: Der Zugang erfolgt über den Hintereingang.",
+    "edits": [
+      {
+        "start": 12,
+        "end": 23,
+        "category": "Rechtschreibung",
+        "replacements": [
+          "Bemerkungen"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "form-09",
+    "genre": "Formular",
+    "text": "Bitte geben Sie an, wie viele Personen an der Veranstaltung teilnehmen.",
+    "edits": []
+  },
+  {
+    "id": "form-10",
+    "genre": "Formular",
+    "text": "Die Erstattung erfolgt nachdem alle Belege eingereicht wurden.",
+    "edits": [
+      {
+        "start": 22,
+        "end": 22,
+        "category": "Zeichensetzung",
+        "replacements": [
+          ","
+        ]
+      }
+    ]
+  },
+  {
+    "id": "form-11",
+    "genre": "Formular",
+    "text": "Der Antrag muss bis zum Ende des Monats vollständig vorliegen.",
+    "edits": []
+  },
+  {
+    "id": "form-12",
+    "genre": "Formular",
+    "text": "Die beiden Parkplätze vor dem Gebäude ist für Besucher reserviert.",
+    "edits": [
+      {
+        "start": 38,
+        "end": 41,
+        "category": "Grammatik",
+        "replacements": [
+          "sind"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "form-13",
+    "genre": "Formular",
+    "text": "Wir bitten Sie, die Rechnung innerhalb von 14 Tagen zu begleichen.",
+    "edits": []
+  },
+  {
+    "id": "form-14",
+    "genre": "Formular",
+    "text": "Die Schlüssel werden an der vereinbarten Treffpunkt übergeben.",
+    "edits": [
+      {
+        "start": 24,
+        "end": 27,
+        "category": "Grammatik",
+        "replacements": [
+          "dem"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "form-15",
+    "genre": "Formular",
+    "text": "Wenn die Angaben unvollständig sind können wir den Antrag nicht bearbeiten.",
+    "edits": [
+      {
+        "start": 35,
+        "end": 35,
+        "category": "Zeichensetzung",
+        "replacements": [
+          ","
+        ]
+      }
+    ]
+  },
+  {
+    "id": "form-16",
+    "genre": "Formular",
+    "text": "Das Formular, das Sie heruntergeladen haben, ist nicht mehr aktuell.",
+    "edits": []
+  },
+  {
+    "id": "form-17",
+    "genre": "Formular",
+    "text": "Art der Beschwerde: Die Lieferung kam beschädigt an und die Verpackung war geöffnet.",
+    "edits": []
+  },
+  {
+    "id": "form-18",
+    "genre": "Formular",
+    "text": "Kurze beschreibung des Schadens: Wasserfleck an der Decke im Flur.",
+    "edits": [
+      {
+        "start": 6,
+        "end": 18,
+        "category": "Rechtschreibung",
+        "replacements": [
+          "Beschreibung"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "form-19",
+    "genre": "Formular",
+    "text": "Ich möchte meine Einwilligung zur Nutzung meiner Daten wiederrufen.",
+    "edits": [
+      {
+        "start": 55,
+        "end": 66,
+        "category": "Rechtschreibung",
+        "replacements": [
+          "widerrufen"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "form-20",
+    "genre": "Formular",
+    "text": "Die Zahlung erfolgt per Überweisung auf das unten genannte Konto.",
+    "edits": []
+  },
+  {
+    "id": "form-21",
+    "genre": "Formular",
+    "text": "Den Nachweis über die Teilnahme erhalten Sie im Anschluss per E-Mail.",
+    "edits": []
+  },
+  {
+    "id": "form-22",
+    "genre": "Formular",
+    "text": "Zum gewünschten Zeitpunkt ist leider kein Raum frei. Bitte wählen Sie einen anderen Termin.",
+    "edits": []
+  },
+  {
+    "id": "form-23",
+    "genre": "Formular",
+    "text": "Sollte der Termin nicht passen, melden Sie sich bitte rechtzeitig bei uns.",
+    "edits": []
+  },
+  {
+    "id": "form-24",
+    "genre": "Formular",
+    "text": "Die Teilnahme ist kostenlos, eine Anmeldung ist jedoch erforderlich.",
+    "edits": []
+  },
+  {
+    "id": "form-25",
+    "genre": "Formular",
+    "text": "Die Angaben, die Sie im Formular gemacht haben, behandeln wir vertraulich.",
+    "edits": []
+  },
+  {
+    "id": "form-26",
+    "genre": "Formular",
+    "text": "Beim Abholen der Bescheinigung muss die Eltern einen Ausweis vorlegen.",
+    "edits": [
+      {
+        "start": 31,
+        "end": 35,
+        "category": "Grammatik",
+        "replacements": [
+          "müssen"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "form-27",
+    "genre": "Formular",
+    "text": "Am Ende des Kurses erhalten alle Teilnehmenden eine Bescheinigung.",
+    "edits": []
+  },
+  {
+    "id": "form-28",
+    "genre": "Formular",
+    "text": "Für die Anmeldung benötigen wir Ihren Namen, Ihre Anschrift und eine Telefonnummer.",
+    "edits": []
+  }
+]
