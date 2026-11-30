@@ -58,10 +58,20 @@ jobs:
             assets+=("$signed_xpi")
           fi
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            # A release created in the GitHub interface gets its packages here.
+            # Packages that already exist must match the new build exactly.
             existing=$(mktemp -d)
-            gh release download "$RELEASE_TAG" --pattern "$zip" --pattern "$xpi" --dir "$existing"
-            cmp "$zip" "$existing/$zip"
-            cmp "$xpi" "$existing/$xpi"
+            present=$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name')
+            for asset in "${assets[@]}"; do
+              if grep -qxF "$asset" <<< "$present"; then
+                if [ "$asset" != SHA256SUMS ] && [[ "$asset" != *-signed.xpi ]]; then
+                  gh release download "$RELEASE_TAG" --pattern "$asset" --dir "$existing"
+                  cmp "$asset" "$existing/$asset"
+                fi
+              else
+                gh release upload "$RELEASE_TAG" "$asset"
+              fi
+            done
           else
             gh release create "$RELEASE_TAG" "${assets[@]}" --draft --verify-tag --generate-notes \
               --title "Local Grammar Pro ${version}"
