@@ -11,7 +11,8 @@
     "test": "node --test tests/unit/*.test.js",
     "test:e2e": "playwright test",
     "build": "node scripts/build.js",
-    "benchmark:de": "node scripts/quality/run.js"
+    "benchmark:de": "node scripts/quality/run.js",
+    "benchmark:de:office": "node scripts/quality/run.js --corpus tests/fixtures/de-office-v1.json"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

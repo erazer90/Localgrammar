@@ -10,13 +10,13 @@ export function minimalEdit(text, start, end, replacement) {
 
 const key = ({ start, end, replacement }) => JSON.stringify([start, end, replacement]);
 
-export function score(rows, predictions) {
+export function score(rows, predictions, reviewCandidates) {
   const totals = { texts: rows.length, words: 0, references: 0, found: 0, first: 0,
     correctlyLocated: 0, findings: 0, unmatched: 0, cleanWords: 0, cleanTexts: 0, cleanFindings: 0, cleanFlagged: 0 };
   const categories = Object.create(null);
   const missed = [];
   for (let index = 0; index < rows.length; index++) {
-    const { id, text, edits } = rows[index];
+    const { id, text, edits, genre } = rows[index];
     const words = text.match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
     const uniqueFindings = new Map();
     for (const issue of predictions[index]) {
@@ -72,6 +72,13 @@ export function score(rows, predictions) {
       }
     }
     totals.unmatched += findings.length - matched.size;
+    if (reviewCandidates) {
+      for (const [findingIndex, { issue }] of findings.entries()) {
+        if (matched.has(findingIndex)) continue;
+        const { start, end, suggestions, ruleId = issue.id, message } = issue;
+        reviewCandidates.push({ rowId: id, genre, text, start, end, ruleId, message, suggestions });
+      }
+    }
   }
   return {
     ...totals, categories,

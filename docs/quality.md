@@ -39,6 +39,41 @@ Jede Korrektur zählt einmal, wenn Position und Ersatztext nach Entfernen unver�
 
 Die Stichprobe enthält 350 Sätze. Sie zeigt einen Zuwachs bei Grammatik und Zeichensetzung gegenüber 4.1.3. Bei der Rechtschreibung bleibt die Trefferzahl auf dem unabhängigen Test unverändert. Die gezielten Beispiele prüfen bekannte Fälle und werden als Regressionstest ausgeführt. Aussagen über allgemeine Fehlererkennung brauchen zusätzliche unabhängige Texte aus realen Arbeitsabläufen.
 
+## Deutsche Bürotexte
+
+[Bürotexte v1](../tests/fixtures/de-office-v1.json) umfasst 60 eigens geschriebene Texte, je 20 E-Mails, Support-Tickets und Webformulare. Je Textsorte sind zehn Beispiele ohne annotierten Fehler dabei. Die Annotationen entstanden vor dem ersten Vergleich und erlauben mehrere Varianten, wo sie dieselbe Aussage bewahren. Der Korpus liegt getrennt von den bisherigen Regressionstests. Die Texte sind fiktiv und bilden eine erste Stichprobe für diese Arbeitsabläufe.
+
+```bash
+LT_JAR=/pfad/zu/LanguageTool-6.8/languagetool-commandline.jar
+npm run benchmark:de:office -- --languagetool "$LT_JAR" \
+  --output /tmp/buerotexte-v1.json --review-output /tmp/buerotexte-review.json
+```
+
+Der Review-Export enthält den Eingabetext, die markierte Stelle, die Regel und die Vorschläge zu jedem Hinweis ohne passende Referenzkorrektur. Der Export bleibt lokal. Setze `falseAlarm` auf `true`, wenn die markierte Stelle im Kontext korrekt ist, und auf `false`, wenn tatsächlich ein Fehler vorliegt. Ein falscher Ersatz für einen echten Fehler zählt bei der Auswertung der Vorschläge. Mit `note` lässt sich das Urteil begründen. Gültige Alternativkorrekturen können in einer neuen, für beide Prüfer identischen Korpusversion als akzeptierte Ersatztexte ergänzt werden.
+
+```bash
+npm run benchmark:de:office -- --languagetool "$LT_JAR" \
+  --review /tmp/buerotexte-review.json --output /tmp/buerotexte-geprueft.json
+```
+
+Der Bericht weist bestätigte Fehlalarme pro 1.000 Wörter erst aus, wenn alle Kandidaten des jeweiligen Prüfers bewertet sind. Für die nächste Version sind auf demselben Korpus mindestens so viele passende erste Vorschläge und höchstens so viele bestätigte Fehlalarme pro 1.000 Wörter wie bei der lokalen LanguageTool-Referenz das Ziel.
+
+### Erste Messung
+
+Für die 60 Texte mit 883 Wörtern liegen [alle vier manuellen Urteile](../tests/fixtures/de-office-v1-review.json) vor. Dieselbe Bewertung lässt sich mit `--review tests/fixtures/de-office-v1-review.json` und LanguageTool 6.8 wieder einlesen.
+
+| Messung | Local Grammar Pro 4.2.1 | LanguageTool 6.8 Open Source |
+| --- | ---: | ---: |
+| Passender erster Vorschlag | 22 / 31 | 17 / 31 |
+| Passender Vorschlag an beliebiger Position | 22 / 31 | 19 / 31 |
+| Grammatik, erster Vorschlag | 4 / 9 | 3 / 9 |
+| Rechtschreibung, erster Vorschlag | 10 / 11 | 8 / 11 |
+| Zeichensetzung, erster Vorschlag | 8 / 11 | 6 / 11 |
+| Bestätigte Fehlalarme | 2 | 0 |
+| Bestätigte Fehlalarme pro 1.000 Wörter | 2,27 | 0 |
+
+Local Grammar Pro meldet fälschlich Großschreibung bei „zum nächstmöglichen Zeitpunkt“ und nach einer E-Mail-Anrede, deren Komma fehlt. Bei der Fehlererkennung fallen verpasste Fälle mit nachgestelltem Subjekt auf, etwa „Nach dem Speichern erscheint zwei identische Einträge“.
+
 ## Browserprüfung
 
 Die Playwright-Suite lädt die Erweiterung in ein frisches Browserprofil und verwendet lokale Testseiten. Sie prüft Klicks auf die Wortfläche, Korrekturen und Rückgängig, Modal-Editoren, das Toolbar-Popup, Scrollen, Skalierung und Tabwechsel. Sie überprüft auch, ob eine Korrektur hinter der bisherigen 12.000er-Grenze funktioniert und ob ein Vorschlag nach einer Änderung am Feld verworfen wird. [Befehle für Chromium und Edge](../CONTRIBUTING.md)
