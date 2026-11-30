@@ -11,13 +11,17 @@ const contractions = new Map([
   ["zum", ["DAT", "MAS", "NEU"]], ["zur", ["DAT", "FEM"]],
   ["ins", ["AKK", "NEU"]], ["ans", ["AKK", "NEU"]], ["aufs", ["AKK", "NEU"]]
 ]);
+// Two-way prepositions take the dative for a location and the accusative for
+// a direction. A directional verb in the sentence selects the accusative.
+const twoWayPrepositions = new Set(["an", "auf", "in", "hinter", "neben", "über", "unter", "vor", "zwischen"]);
+const directional = /(?<!\p{L})(?:antwort|wart|acht|hinweis|verweis|bezieh|bezog|eingeh|zugreif|reagier|aufmerksam|bring|leg|stell|setz|häng|schick|send|geh|fahr|lauf|leit|weiterleit|richt|wend|schreib|überweis|verschieb|zieh|kommt|kommen|gelang|ein(?:ge)?trag|lad|hochlad|kopier|speicher|versend|wirf|werf)\p{L}*/iu;
 const nominalInfinitive = new Set(["am", "beim", "im", "zum"]);
-const prepositionPattern = new RegExp(`(?<![\\p{L}\\p{M}.-])(${[...fixedPrepositions.keys(), ...contractions.keys()].join("|")})(?=[ \\t])`, "dgiu");
+const prepositionPattern = new RegExp(`(?<![\\p{L}\\p{M}.-])(${[...fixedPrepositions.keys(), ...contractions.keys(), ...twoWayPrepositions].join("|")})(?=[ \\t])`, "dgiu");
 const followingWords = new RegExp(`^[ \\t]+(${token})(?:[ \\t]+(${token}))?(?:[ \\t]+(${token}))?`, "du");
 const clausePattern = /(?:^|[.!?;:,\n][ \t]*)[ \t]*(?:(?:dass|weil|ob|wenn)\s+)?([^.!?;:,\n]+)/giu;
 const spelledNoun = /^\p{Lu}/u;
 const determinerTag = /^(ART:(?:DEF|IND)|PRO:(?:POS|DEM|IND)):(NOM|DAT|AKK|GEN):(SIN|PLU):(MAS|FEM|NEU)(?::(BEG|B\/S))?$/u;
-const adjectiveTag = /^ADJ:(NOM|DAT|AKK|GEN):(SIN|PLU):(MAS|FEM|NEU):([^:]+):(DEF|IND|SOL)$/u;
+const adjectiveTag = /^(ADJ|PA1|PA2):(NOM|DAT|AKK|GEN):(SIN|PLU):(MAS|FEM|NEU):([^:]+):(DEF|IND|SOL)(:VER)?$/u;
 const verbTag = /^(VER(?::(?:AUX|MOD))?):([123]):(SIN|PLU):(PRÄ|PRT|KJ1|KJ2)((?::[^:]+)*)$/u;
 const persons = new Map([
   ["ich", ["1", "SIN"]], ["du", ["2", "SIN"]], ["er", ["3", "SIN"]], ["wir", ["1", "PLU"]]
@@ -64,8 +68,8 @@ function nounPhrases(lexicon, determiner, adjective, noun, targetCase) {
   if (!nounForms.length || !articles.length) return [];
   const adjectiveForms = adjective ? lexicon.analyses(adjective).flatMap(entry => {
     const tag = adjectiveTag.exec(entry.tag);
-    return tag ? [{ lemma: entry.word, grammaticalCase: tag[1], number: tag[2], gender: tag[3],
-      degree: tag[4], declension: tag[5] }] : [];
+    return tag ? [{ lemma: entry.word, type: tag[1], grammaticalCase: tag[2], number: tag[3], gender: tag[4],
+      degree: tag[5], declension: tag[6], suffix: tag[7] ?? "" }] : [];
   }) : [];
   if (adjective && !adjectiveForms.length) return [];
 
@@ -88,7 +92,7 @@ function nounPhrases(lexicon, determiner, adjective, noun, targetCase) {
       const nounsInCase = inflectNoun(lexicon, n, targetCase);
       const adjectivesInCase = adjective ? compatibleAdjectives.flatMap(form => (
         form.grammaticalCase === targetCase ? [adjective]
-          : lexicon.inflections(form.lemma, `ADJ:${targetCase}:${n.number}:${form.gender}:${form.degree}:${declension}`)
+          : lexicon.inflections(form.lemma, `${form.type}:${targetCase}:${n.number}:${form.gender}:${form.degree}:${declension}${form.suffix}`)
       )) : [null];
       for (const articleWord of articleWords) {
         for (const nounWord of nounsInCase) {
@@ -119,7 +123,8 @@ function prepositionalIssues(text, lexicon, add) {
     const [, first, second, third] = following;
     const [, firstRange, secondRange, thirdRange] = following.indices;
     if (contractions.has(prep)) {
-      if (spelledNoun.test(first)) continue;
+      // An attributive adjective keeps its lower case: “zum nächstmöglichen Termin”.
+      if (spelledNoun.test(first) || (second && spelledNoun.test(second) && nouns(lexicon, second).length)) continue;
       const [grammaticalCase, ...genders] = contractions.get(prep);
       const readings = lexicon.analyses(first);
       const infinitive = nominalInfinitive.has(prep) && readings.some(entry => entry.tag.startsWith("VER:INF:"))
@@ -133,12 +138,27 @@ function prepositionalIssues(text, lexicon, add) {
     }
     if (!second || !determiners(lexicon, first).length) continue;
     if (prep === "um" && /^[^.!?;,]{0,70}\bwillen\b/u.test(text.slice(end, end + 76))) continue;
-    const targetCase = fixedPrepositions.get(prep);
     const directNoun = nouns(lexicon, second).length > 0;
     const adjective = directNoun ? undefined : second;
     const noun = directNoun ? second : third;
     if (!noun) continue;
-    const options = nounPhrases(lexicon, first, adjective, noun, targetCase);
+    let targetCase = fixedPrepositions.get(prep);
+    let options;
+    if (twoWayPrepositions.has(prep)) {
+      // Only report phrases that fit neither case.
+      const dative = nounPhrases(lexicon, first, adjective, noun, "DAT");
+      const accusative = dative.length ? nounPhrases(lexicon, first, adjective, noun, "AKK") : [];
+      if (!dative.length || !accusative.length || !spelledNoun.test(noun)) continue;
+      const sentence = text.slice(0, match.index).match(/[^.!?\n]*$/u)[0] + text.slice(end).match(/^[^.!?\n]*/u)[0];
+      // Writers rarely pick the wrong article and adjective ending at once.
+      // Prefer the case that keeps the chosen article, then the verb.
+      const keepsArticle = phrases => phrases.length === 1 && phrases[0][0] === first;
+      targetCase = keepsArticle(dative) !== keepsArticle(accusative) ? (keepsArticle(dative) ? "DAT" : "AKK")
+        : directional.test(sentence) ? "AKK" : "DAT";
+      options = targetCase === "AKK" ? accusative : dative;
+    } else {
+      options = nounPhrases(lexicon, first, adjective, noun, targetCase);
+    }
     if (options.length !== 1) continue;
     const [articleWord, adjectiveWord, nounWord] = options[0];
     const originalWords = directNoun ? [first, second] : [first, second, third];
@@ -171,7 +191,7 @@ function embeddedPhraseEnd(words, lexicon) {
   }
   const articles = determiners(lexicon, first).filter(article => article.grammaticalCase === "GEN");
   if (!articles.length) return 2;
-  const adjective = !spelledNoun.test(second) && lexicon.analyses(second).some(({ tag }) => tag.startsWith("ADJ:GEN:"));
+  const adjective = !spelledNoun.test(second) && lexicon.analyses(second).some(({ tag }) => /^(?:ADJ|PA1|PA2):GEN:/u.test(tag));
   const head = adjective ? third : second;
   if (!spelledNoun.test(head)) return 2;
   return nouns(lexicon, head).some(noun => noun.grammaticalCase === "GEN"

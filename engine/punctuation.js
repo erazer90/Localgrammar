@@ -12,7 +12,7 @@ const subject = /^(?:ich|du|er|sie|es|wir|ihr|man|(?:der|die|das|ein|eine|mein|d
 const relativeSubject = /^(?:ich|du|er|sie|es|wir|ihr|man)$/u;
 const relativePronoun = /^(?:der|die|das|den|dem|dessen|deren)$/u;
 const coordination = /^(?:und|oder|sowie|weder|noch|beziehungsweise|sowohl|entweder)$/u;
-const reporting = /(?<!\p{L})(?:frag\w*|weiß|wusst\w*|wiss\w*|wüsst\w*|sah\w*|seh\w*|hör\w*|zeig\w*|erklär\w*|sag\w*|versteh\w*|verstand\w*|überleg\w*|erinner\w*|entscheid\w*|entschied\w*)(?!\p{L})/iu;
+const reporting = /(?<!\p{L})(?:frag\w*|weiß|wusst\w*|wiss\w*|wüsst\w*|sah\w*|seh\w*|hör\w*|zeig\w*|erklär\w*|sag\w*|versteh\w*|verstand\w*|überleg\w*|erinner\w*|entscheid\w*|entschied\w*|prüf\w*|überprüf\w*|klär\w*|schau\w*|check\w*|bestätig\w*|mitteil\w*|informier\w*|nachseh\w*)(?!\p{L})/iu;
 const infinitiveGovernor = /^(?:versuch(?:e|st|t|te|ten|en)|hoff(?:e|st|t|te|ten|en)|plan(?:e|st|t|te|ten|en)|vergiss|vergess(?:e|en|t)|vorschlag|absicht|aufgabe|angst|lust|möglichkeit|entschied(?:en)?|beschloss(?:en)?|versprach(?:en)?|versprochen)$/iu;
 const finite = /^(?:bin|bist|ist|sind|seid|war(?:en|st|t)?|hab(?:e|en|t)|ha(?:st|t)|hatt(?:e|est|en|et)|werd(?:e|en|et)|wirst|wird|wurd(?:e|est|en|et)|kann(?:st)?|könn(?:en|t)|muss(?:t)?|müss(?:en|t)|will(?:st)?|woll(?:en|t)|soll(?:st|t|en)?|darf(?:st)?|dürf(?:en|t)|regnet|schneit|bleib(?:e|st|t|en)|komm(?:e|st|t|en)|geh(?:e|st|t|en)|fahr(?:e|st|t|en)|sag(?:e|st|t|en))$/iu;
 const imperative = /^(?:melde|sag|sage|ruf|rufe|komm|komme|geh|gehe|bleib|bleibe|schreib|schreibe|nimm|bring|bringe|warte|mach|mache|lass)$/iu;
@@ -72,7 +72,9 @@ function clauseCommas(text, add, lexicon) {
         && (finite.test(previous[0]) || unambiguousFinite(previous[0], lexicon))
         && (imperative.test(next[0]) || finite.test(next[0]) || unambiguousFinite(next[0], lexicon)
           || agreesWithSubject(next[0], words[i + 1][0], lexicon))
-        && /^(?:ich|du|er|sie|es|wir|ihr|man|bitte|mich|dich|uns)$/iu.test(words[i + 1][0]);
+        && (/^(?:ich|du|er|sie|es|wir|ihr|man|bitte|mich|dich|uns)$/iu.test(words[i + 1][0])
+          || (/^(?:der|die|das|ein|eine|mein|meine|dein|deine|sein|seine|unser|unsere|ihre|alle|diese|dieser|dieses)$/u.test(words[i + 1][0])
+            && (finite.test(next[0]) || unambiguousFinite(next[0], lexicon))));
       const closesRelative = relativeStart >= 0 && relativeStart + 2 < i
         && (lexicon
           ? unambiguousFinite(previous[0], lexicon) && unambiguousFinite(next[0], lexicon)
@@ -94,6 +96,14 @@ export function germanPunctuation(text, lexicon) {
   }
 
   clauseCommas(text, add, lexicon);
+  // A salutation on its own line ends with a comma when the letter continues
+  // in lower case (§ 79 E3 and DIN 5008).
+  for (const match of text.matchAll(/(?:^|\n)[ \t]*(?:Hallo|Hi|Hey|Moin|Servus|Guten[ \t]+(?:Tag|Morgen|Abend)|Liebe|Lieber|Sehr[ \t]+geehrte[r]?)(?:[ \t]+(?:\p{Lu}[\p{L}.-]*|zusammen|allerseits|und))*(?=[ \t]*\n[ \t\n]*\p{Ll})/gu)) {
+    add("DE_KOMMA_ANREDE", match.index + match[0].length, "", ",", "Nach der Anrede steht ein Komma.");
+  }
+  for (const match of text.matchAll(/(?<!\p{L})(?:hoffe|hoffen|glaube|glauben|denke|denken|finde|finden|meine|meinen|weiß|wissen|vermute|befürchte|bezweifle|sage|sagen)([ \t]+)(?=das[ \t]+(?:ich|du|er|sie|es|wir|ihr|man)(?!\p{L}))/gu)) {
+    add("DE_KOMMA_NEBENSATZ", match.index + match[0].length - match[1].length, "", ",", "Hier trennt ein Komma die Satzteile.");
+  }
   for (const match of text.matchAll(/(?:^|[.!?]\s+)(?:Hallo|Hi)[ \t]+\p{Lu}\p{Ll}+[ \t]+(?=(?:wie|wann|wo|was|warum|kannst|hast|bist)\b)/gu)) {
     const end = match.index + match[0].trimEnd().length;
     add("DE_KOMMA_ANREDE", end, "", ",", "Die Anrede wird vom folgenden Satz getrennt.");

@@ -8,9 +8,10 @@ const subjectForms = new Map([
   ["es", ["3:SIN"]], ["wir", ["1:PLU"]], ["ihr", ["2:PLU"]], ["man", ["3:SIN"]]
 ]);
 const subjectRelative = /^(?:der|die|das)$/u;
-const relativeLead = /^(?:auf|aus|bei|durch|für|gegen|hinter|in|mit|nach|neben|ohne|seit|über|um|unter|vor|während|wegen|zu|dort|hier|gerade|noch|bereits|immer|schon|oft|nicht|gestern|heute|damals)$/u;
+const relativeLead = /^(?:auf|aus|bei|durch|für|gegen|hinter|in|mit|nach|neben|ohne|seit|über|um|unter|vor|während|wegen|zu|dort|hier|gerade|noch|bereits|immer|schon|oft|nicht|gestern|heute|damals|beim|im|am|zum|zur|vom|ins|ans)$/u;
 const continuationAdverb = /^(?:dann|doch|jetzt|heute|morgen|nachher|später|gleich|auch|wieder|endlich|bitte|noch|mit)$/u;
 const particle = /^(?:ab|an|auf|aus|bei|ein|fest|her|hin|los|mit|nach|vor|weg|weiter|zu|zurück|zusammen)$/u;
+const nominalDeterminer = /^(?:der|die|das|ein|eine|mein|meine|unser|unsere|ihr|ihre|dieser|diese|dieses)$/u;
 const finiteTag = /^VER:(?:(?:AUX|MOD):)?[123]:(?:SIN|PLU):/u;
 
 export function unambiguousFinite(word, lexicon) {
@@ -21,7 +22,7 @@ export function unambiguousFinite(word, lexicon) {
 }
 
 export function agreesWithSubject(word, subject, lexicon) {
-  const forms = subjectForms.get(subject);
+  const forms = subjectForms.get(subject?.toLowerCase());
   return !!(lexicon && forms && lexicon.analyses(word).some(({ tag }) => finiteTag.test(tag)
     && forms.some(form => tag.includes(":" + form + ":"))));
 }
@@ -54,23 +55,27 @@ export function relativeCommas(text, clause, words, lexicon, add) {
       tag.startsWith("SUB:") && features.test(tag.replace(/:ADJ$/u, "")));
     if (!heads.length) continue;
     const next = words[start + 1][0];
-    const explicit = subjectForms.has(next);
-    const direct = subjectRelative.test(pronoun) && unambiguousFinite(next, lexicon);
+    // “das der Einkauf geschickt hat”: a noun phrase is the subject.
+    const nominalPhrase = nominalDeterminer.test(next) ? nominalSubject(words[start + 2]?.[0], lexicon) : null;
+    const subjectWord = nominalPhrase ?? next;
+    const explicit = subjectForms.has(subjectWord);
+    const direct = !nominalPhrase && subjectRelative.test(pronoun) && unambiguousFinite(next, lexicon);
     if (!explicit && !direct && !(subjectRelative.test(pronoun) && relativeLead.test(next))) continue;
-    const after = words.slice(start + (direct ? 1 : 2));
+    const skip = direct ? 1 : nominalPhrase ? 3 : 2;
+    const after = words.slice(start + skip);
     const verbOffset = after.findIndex(([word], index) => unambiguousFinite(word, lexicon)
       || ((index === after.length - 1 || separatePredicates(after, index, lexicon))
-        && (explicit ? agreesWithSubject(word, next, lexicon) : heads.some(({ tag }) =>
+        && (explicit ? agreesWithSubject(word, subjectWord, lexicon) : heads.some(({ tag }) =>
           tag.includes(":PLU:") && agreesWithSubject(word, "sie", lexicon)))));
     if (verbOffset < 0) continue;
-    const end = start + (direct ? 1 : 2) + verbOffset;
+    const end = start + skip + verbOffset;
     const adjacentPredicates = separatePredicates(words, end, lexicon);
     const preceding = start > 0 ? words.slice(0, start - 1)
       : [...(precedingClause?.matchAll(/[\p{L}\p{M}-]+/gu) ?? [])].slice(0, -1);
     const hasClosing = adjacentPredicates || closesWithParticle(words, preceding, end, lexicon);
     // A verb directly after the pronoun can also start a new clause. An
     // existing boundary or two separate predicates disambiguate that case.
-    if (direct && !hasClosing && (start > 0 || after.length > 1)) continue;
+    if ((direct || nominalPhrase) && !hasClosing && (start > 0 || after.length > 1)) continue;
     if (start > 0 && (hasClosing || end === words.length - 1)) insertAfter(words[start - 1], words[start]);
     if (hasClosing) insertAfter(words[end], words[end + 1]);
     if (hasClosing || end === words.length - 1) break;
@@ -81,6 +86,13 @@ export function relativeCommas(text, clause, words, lexicon, add) {
     if (!/^[ \t]+$/u.test(clause[0].slice(end, next.index))) return;
     add("DE_KOMMA_NEBENSATZ", clause.index + end, "", ",", "Der Relativsatz wird durch Kommas abgegrenzt.");
   }
+}
+
+function nominalSubject(word, lexicon) {
+  if (!word || !/^\p{Lu}/u.test(word)) return null;
+  const numbers = new Set(lexicon.analyses(word).filter(({ tag }) => tag.startsWith("SUB:NOM:"))
+    .map(({ tag }) => tag.split(":")[2]));
+  return numbers.size === 1 ? (numbers.has("SIN") ? "es" : "sie") : null;
 }
 
 function separatePredicates(words, index, lexicon) {

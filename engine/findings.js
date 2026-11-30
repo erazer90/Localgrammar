@@ -1,6 +1,7 @@
 import "../settings.js";
 import { MAX_ISSUES } from "./limits.js";
 import { germanAgreement } from "./german-agreement.js";
+import { germanClauseAgreement, germanNounCapitalization } from "./german-syntax.js";
 import { germanCorrections } from "./german.js";
 import { germanPunctuation } from "./punctuation.js";
 
@@ -26,7 +27,10 @@ function editKey(issue, replacement) {
 export function finishIssues(text, language, base, ignored, dictionary, styleHints, lexicon = null) {
   const accepted = new Set(dictionary.map(LGPSettings.wordKey));
   const extra = language === "de" ? [...germanCorrections(text), ...germanPunctuation(text, lexicon)] : [];
-  if (lexicon && language === "de") extra.push(...germanAgreement(text, lexicon));
+  if (lexicon && language === "de") {
+    extra.push(...germanAgreement(text, lexicon), ...germanClauseAgreement(text, lexicon),
+      ...germanNounCapitalization(text, lexicon));
+  }
   const byEdit = new Map();
   for (const issue of extra) {
     const key = editKey(issue, issue.suggestions[0]);
@@ -52,6 +56,12 @@ export function finishIssues(text, language, base, ignored, dictionary, styleHin
     if (language === "de" && issue.id === "IM_IHM_SPELLING_RULE"
         && extra.some(item => item.id === "DE_ORT_NOMEN"
           && /^[ \t]+$/u.test(text.slice(issue.end, item.start)))) continue;
+    // A missing salutation comma explains the lower-case start of the next line.
+    if (issue.id === "UPPERCASE_SENTENCE_START" && extra.some(item => item.id === "DE_KOMMA_ANREDE"
+        && /^\s*\n\s*$/u.test(text.slice(item.start, issue.start)))) continue;
+    // “wenn” is correct once the missing comma before it is inserted.
+    if (issue.id === "WENN_WEN" && extra.some(item => item.id.startsWith("DE_KOMMA_")
+        && item.start === item.end && /^[ \t]*$/u.test(text.slice(item.start, issue.start)))) continue;
     const preferred = bySpan.get(`${issue.start}:${issue.end}`);
     if (preferred && (issue.kind === "spelling" || issue.suggestions.includes(preferred.suggestions[0]))) {
       preferred.suggestions = [...new Set([...preferred.suggestions, ...issue.suggestions])].slice(0, 8);
