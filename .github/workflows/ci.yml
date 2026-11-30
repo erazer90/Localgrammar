@@ -37,6 +37,14 @@ jobs:
       - run: npm test
       - run: npm exec -- playwright install --with-deps chromium
       - run: npm run test:e2e
+      - name: Lint Firefox package
+        run: |
+          npm run build -- --tag "$RELEASE_TAG"
+          mkdir -p dist/firefox && unzip -q dist/*-firefox.xpi -d dist/firefox
+          npx --yes web-ext@8 lint --source-dir dist/firefox --self-hosted
+          rm -rf dist/firefox
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
       - name: Build installable ZIP
         run: npm run build -- --tag "$RELEASE_TAG"
         env:
@@ -46,6 +54,7 @@ jobs:
           name: extension-package
           path: |
             dist/*.zip
+            dist/*.xpi
             dist/SHA256SUMS
           if-no-files-found: error
           compression-level: 0

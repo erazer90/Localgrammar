@@ -74,6 +74,25 @@ Für die 60 Texte mit 883 Wörtern liegen [alle vier manuellen Urteile](../tests
 
 Local Grammar Pro meldet fälschlich Großschreibung bei „zum nächstmöglichen Zeitpunkt“ und nach einer E-Mail-Anrede, deren Komma fehlt. Bei der Fehlererkennung fallen verpasste Fälle mit nachgestelltem Subjekt auf, etwa „Nach dem Speichern erscheint zwei identische Einträge“.
 
+## Ergebnisse für 4.3.0
+
+Gemessen mit LanguageTool 6.8 Open Source (lokale Kommandozeile, Deutsch (Deutschland), Standardregeln) als Referenz. [Bürotexte v2](../tests/fixtures/de-office-v2.source.js) umfasst 80 neue fiktive Texte, davon 41 ohne Fehler. Er wurde vor den Regeländerungen für 4.3.0 geschrieben und eingefroren (Commit „Bürotexte v2 als eingefrorenen Vergleichskorpus anlegen“). Die Werte für 4.2.1 stammen aus derselben Sitzung.
+
+| Messung | 4.2.1 | 4.3.0 | LanguageTool 6.8 |
+| --- | ---: | ---: | ---: |
+| Bürotexte v2, passender erster Vorschlag | 20 / 42 | 40 / 42 | 19 / 42 |
+| Bürotexte v2, Grammatik | 2 / 18 | 17 / 18 | 2 / 18 |
+| Bürotexte v2, Zeichensetzung | 10 / 15 | 15 / 15 | 10 / 15 |
+| Bürotexte v2, Rechtschreibung | 8 / 9 | 8 / 9 | 7 / 9 |
+| Bürotexte v2, fehlerfreie Texte mit Hinweis | 1 / 41 | 0 / 41 | 0 / 41 |
+| Bürotexte v1, passender erster Vorschlag | 22 / 31 | 31 / 31 | 17 / 31 |
+| Bürotexte v1, bestätigte Fehlalarme | 2 | 0 | 0 |
+| Gezielte Beispiele, erster Vorschlag | 46 / 46 | 46 / 46 | 24 / 46 |
+
+Zusätzlich bleiben 124 korrekte, bewusst schwierige Sätze aus Büro und Sozialwirtschaft ohne Hinweis ([Liste](../tests/fixtures/de-clean-office.txt)). Darunter sind vorangestellte Objekte, Imperative, Mengenangaben und Namen als Subjekt.
+
+Grenzen der Messung: Bürotexte v1 diente als Entwicklungsgrundlage für 4.3.0, dort ist der Abstand deshalb nicht aussagekräftig. Bürotexte v2 und die Kontrollsätze stammen vom selben Autor wie die Regeln. Ein unabhängiger Vergleich auf Falko-MERLIN und auf echten, anonymisierten Texten aus dem Einsatz steht für 4.3.0 noch aus. Die Kaltstartzeit liegt unverändert bei 10 bis 12 Sekunden, die Prüfung danach bei p50 16 bis 34 ms je Text.
+
 ## Browserprüfung
 
 Die Playwright-Suite lädt die Erweiterung in ein frisches Browserprofil und verwendet lokale Testseiten. Sie prüft Klicks auf die Wortfläche, Korrekturen und Rückgängig, Modal-Editoren, das Toolbar-Popup, Scrollen, Skalierung und Tabwechsel. Sie überprüft auch, ob eine Korrektur hinter der bisherigen 12.000er-Grenze funktioniert und ob ein Vorschlag nach einer Änderung am Feld verworfen wird. [Befehle für Chromium und Edge](../CONTRIBUTING.md)

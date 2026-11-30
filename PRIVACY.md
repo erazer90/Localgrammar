@@ -1,6 +1,6 @@
 # Datenschutz
 
-Stand 27. November 2026. Diese Beschreibung gilt ab Version 4.2.0.
+Stand 30. November 2026. Diese Beschreibung gilt ab Version 4.3.0 für Chrome, Edge und Firefox.
 
 ## Welche Texte verarbeitet werden
 
@@ -9,6 +9,14 @@ Die aktivierte Inline-Prüfung liest bis zu 48.000 UTF-16-Codeeinheiten am Anfan
 Passwortfelder, schreibgeschützte und deaktivierte Felder sowie Felder mit sensiblen `autocomplete`-Angaben (Benutzername, Passwort, Einmalcode, Kreditkarte) werden von der Inline-Prüfung ausgeschlossen. Das gilt auch für entsprechend markierte bearbeitbare Bereiche. Eine Website kann ein Feld oder einen übergeordneten Bereich mit dem Attribut `data-local-grammar-ignore` ausschließen, auch innerhalb zugänglicher Shadow-DOMs. Ausgeschlossene Teilbereiche eines Editors werden beim Erfassen des Texts übersprungen.
 
 Diese Erkennung kann unbeschriftete sensible Inhalte nicht zuverlässig erkennen. Pausiere die Erweiterung für vertrauliche Websites oder schalte die Prüfung vor der Eingabe aus. Im Popup lässt sich die Prüfung global und pro Hostnamen deaktivieren; Subdomains werden separat verwaltet. Chrome erlaubt zusätzlich, den Websitezugriff der Erweiterung einzuschränken.
+
+## Richtlinien der Organisation
+
+Ab Version 4.3.0 liest die Erweiterung Einstellungen, die eine Organisation über Browserrichtlinien vorgibt (`storage.managed`). Dazu gehören ein Organisationswörterbuch und ausgenommene Websites. Diese Werte bleiben im Browser und werden wie die eigenen Einstellungen nur lokal verwendet. Die Erweiterung meldet nichts an die Organisation zurück.
+
+## Alles korrigieren
+
+Die Fassungen für „Alles korrigieren“ entstehen aus den lokal berechneten Hinweisen im Arbeitsspeicher der Seite. Sie werden nicht gespeichert.
 
 ## Lokale Speicherung
 
@@ -26,6 +34,6 @@ Der Erweiterungscode enthält keinen externen Prüfdienst, keine Telemetrie und 
 | `storage` | Einstellungen und die vorübergehende Auswahlübergabe speichern |
 | `activeTab` | Den aktuellen Hostnamen für den Website-Schalter im Popup lesen |
 | `contextMenus` | Den Befehl zur ausdrücklichen Auswahlprüfung anbieten |
-| `offscreen` | Die lokale WASM-Prüfung in einem gemeinsamen Worker ausführen |
+| `offscreen` (nur Chrome und Edge) | Die lokale WASM-Prüfung in einem gemeinsamen Worker ausführen. Firefox nutzt dafür die Hintergrundseite der Erweiterung. |
 
-Die Erweiterung verändert Text nur beim Auswählen eines Korrekturvorschlags. Prüfe Vorschläge vor der Übernahme; automatisierte Sprachprüfung kann Fehler übersehen oder unpassende Änderungen empfehlen.
+Die Erweiterung verändert Text nur beim Auswählen eines Korrekturvorschlags oder einer Fassung unter „Alles korrigieren“. Prüfe Vorschläge vor der Übernahme; automatisierte Sprachprüfung kann Fehler übersehen oder unpassende Änderungen empfehlen.

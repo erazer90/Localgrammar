@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.3.0
+
+- **Alles korrigieren**: Ab zwei Hinweisen erscheint am Textfeld eine Schaltfläche. Sie zeigt bis zu drei vollständig korrigierte Fassungen mit Vorschau jeder Änderung. In Textfeldern macht ein Rückgängig-Schritt die ganze Fassung rückgängig, in Rich-Text-Editoren bleibt die Formatierung erhalten.
+- Subjekt-Verb-Kongruenz auch bei nachgestelltem oder erweitertem Subjekt, z. B. „Nach dem Speichern erscheint zwei Einträge“ und „Die beiden Zugänge für den Lesesaal ist …“.
+- Kasus nach Wechselpräpositionen („an der vereinbarten Treffpunkt“) und Großschreibung nach Adjektiven („Weitere hinweise:“).
+- Pflichtkommas nach Anreden ohne Komma, bei Relativsätzen mit Nominalsubjekt, bei indirekten Fragen nach „prüfen“ und bei Nebensätzen vor dem Hauptsatz.
+- Kein Fehlalarm mehr bei „zum nächstmöglichen Zeitpunkt“ und bei kleiner Fortsetzung nach einer Anrede.
+- Firefox-Paket (ab Firefox 128) in jedem Release, auf Wunsch über AMO signiert.
+- Unternehmensrichtlinien über Browserrichtlinien: Sprache, Schalter, Website-Ausnahmen, Organisationswörterbuch, gesperrtes persönliches Wörterbuch und Leerlaufzeit der Engine. [Leitfaden](docs/enterprise.md)
+- Die Engine lädt beim Fokus auf ein Textfeld vor. Bei fester Sprache bleibt nur eine Engine im Arbeitsspeicher.
+
 ## 4.2.1
 
 - Während eines langsamen Erststarts erscheinen bereits lokale Basishinweise. Die vollständige Prüfung aktualisiert sie, sobald das Sprachpaket bereit ist.
